@@ -30,7 +30,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Setup workspace
         uses: ./.github/actions/setup/
@@ -42,7 +42,7 @@ jobs:
         id: playwright_data
         run: echo "version=$(node -e "console.log(require('./package.json').devDependencies['@playwright/test'])")" >> $GITHUB_OUTPUT
       - name: Cache playwright binaries
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         id: playwright_cache
         with:
           path: ~/.cache/ms-playwright
@@ -107,7 +107,7 @@ jobs:
 
       - name: Add core version TAG to Github
         if: steps.updated.outputs.core_version != ''
-        uses: richardsimko/update-tag@v1
+        uses: richardsimko/update-tag@v3
         with:
           tag_name: ${{ steps.updated.outputs.core_version }}
         env:
