@@ -1,136 +1,125 @@
+# `backan/utils` - Utility exports
 
-# `backan/utils` - Utility Exports
+These are helpful utilities, response helpers and Hono middleware re-exported by `backan` and `@backan/core` for building APIs faster with Hono.
 
-These are helpful utilities and middleware functions provided by `backan` for building web applications faster with Hono.
+## Validation and responses
 
-## 📄 List of Utilities
+- `validate` — the Zod namespace used by `app.validation`.
+- `createLiteralObjectValues` — build a Zod union of literals from a constant object.
+- `responseJSONSuccess`, `responseStreamSuccess` — OpenAPI success response descriptors.
+- `responseJSONError400`, `responseJSONError404`, `responseJSONError500` — OpenAPI error descriptors.
+- `schemaError400`, `schemaError404`, `schemaError500` — Zod error schemas.
+- `add400Error`, `add400ErrorObject`, `add404Error`, `add500Error`, `add500ErrorObject`, `addSuccessResponse`, `addSuccess201Response`, `addSuccess202Response` — response helpers.
+
+See [Responses and errors](./errors.md) and [Validation](./validation.md).
+
+## Hono middleware and helpers
 
 ### 🌐 Swagger UI
 
-- `swaggerUI`
-  → Serve interactive API docs.
+- `swaggerUI` — serve interactive API docs.
 
 ```ts
 import { swaggerUI } from 'backan/utils'
-app.route('/docs', swaggerUI({ url: '/openapi.json' }))
+
+app.get( '/reference', swaggerUI( { url: '/docs.json' } ) )
 ```
 
-### 🔐 JWT & JWK
+### 🧁 Cookies & sessions
 
-- `jwt`, `jwk`
-  → Handle JWT auth and keys.
+- `getCookie`, `setCookie`, `deleteCookie`, `getSignedCookie`, `setSignedCookie` — work with cookies. Use signed cookies or `jwt` for authentication; set `httpOnly`, `secure` and `sameSite` appropriately.
 
-```ts
-import { jwt } from 'backan/utils'
-app.use('/secure/*', jwt({ secret: 'my-secret' }))
-```
+### 📦 Cache, compression and ETag
 
-### 🧁 Cookies
+- `cache`, `compress`, `etag` — response caching/compression/smart conditional responses.
 
-- `getCookie`, `setCookie`, `deleteCookie`, `getSignedCookie`, `setSignedCookie`
-  → Work with cookies.
+### 🧠 Context storage
 
-```ts
-import { getCookie, setCookie } from 'backan/utils'
+- `contextStorage`, `getContext` — store and retrieve request-scoped context across async calls.
 
-app.get('/', (c) => {
-  const user = getCookie(c, 'user')
-  if (!user) setCookie(c, 'user', 'guest')
-  return c.text(`Hello ${user || 'new user'}`)
-})
-```
+### 🔄 URL normalization
 
-### 📦 Cache & Compression
-
-- `cache`
-- `compress`
-  → Control caching and compression.
-
-```ts
-app.use('*', compress())
-app.use('/static/*', cache({ cacheName: 'static' }))
-```
-
-### 🧠 Context Storage
-
-- `contextStorage`, `getContext`
-  → Store and retrieve context across async calls.
-
-### 🔄 Trailing Slash
-
-- `appendTrailingSlash`, `trimTrailingSlash`
-  → Normalize URLs.
+- `appendTrailingSlash`, `trimTrailingSlash` — normalize URL endings (also configurable via `App`'s `trailingSlash`).
 
 ### 🌍 CORS
 
-- `cors`
-  → Enable Cross-Origin Resource Sharing.
+- `cors` — Cross-Origin Resource Sharing middleware.
 
 ```ts
-app.use(cors())
+app.use( '*', cors( { origin: [ 'https://app.example.com' ] } ) )
 ```
 
-### 🕵️ Secure Headers
+### 🕵️ Secure headers and CSRF
 
-- `secureHeaders`
-  → Add common security headers.
+- `secureHeaders` — common security headers.
+- `csrf` — CSRF token origin checks for cookie-based flows.
 
-### ⛔ IP Restriction
+### ⛔ IP restriction
 
-- `ipRestriction`
-  → Restrict access by IP.
+- `ipRestriction` — restrict access by client IP.
 
-### 🕑 Timeout & Body Limit
+### 🕑 Timeout and body limit
 
-- `timeout`, `bodyLimit`
-  → Request timeouts and body size limits.
+- `timeout`, `bodyLimit` — request timeouts and body size limits.
 
 ### 🧹 Pretty JSON
 
-- `prettyJSON`
-  → Pretty-print JSON in dev.
+- `prettyJSON` — pretty-print JSON in dev (enabled by default in `App` when `jsonPretty: true`).
 
-### 🔄 Method Override
+### 🔄 Method override
 
-- `methodOverride`
-  → Allow `_method` to override HTTP methods.
+- `methodOverride` — allow `_method` to override HTTP methods.
 
 ### 🧠 Combine
 
-- `some`, `every`, `except`
-  → Combine route conditions or logic.
+- `some`, `every`, `except` — combine middleware/handlers.
 
 ### 🧾 Accepts
 
-- `accepts`
-  → Handle content negotiation.
+- `accepts` — content negotiation.
 
-### 🧼 Powered By
+### 🧼 Powered by
 
-- `poweredBy`
-  → Add `X-Powered-By` header.
+- `poweredBy` — add the `X-Powered-By` header (used by `App` unless `poweredBy: false`).
 
 ### 🧼 Logger
 
-- `logger`
-  → Request logging.
+- `logger` — request logging middleware.
 
-### 🌐 Language Detection
+### 🌐 Language detection
 
-- `languageDetector`
-  → Detect preferred language from headers.
+- `languageDetector` — detect preferred language from headers.
 
-### ⚠️ HTTP Exception
+### ⚠️ HTTP exceptions
 
-- `HTTPException`
-  → Throw structured errors.
+- `HTTPException` — throw structured HTTP errors.
+
+### 🔐 JWT & JWK
+
+- `jwt`, `jwk` — handle JWT auth and JSON Web Keys.
+
+```ts
+import { jwt } from 'backan/utils'
+
+app.use( '/secure/*', jwt( { secret: process.env.JWT_SECRET! } ) )
+```
 
 ### 🔁 Proxy
 
-- `proxy`
-  → Forward requests to another origin.
+- `proxy` — forward requests to another origin.
 
-### 🌐 Runtime-specific Connection Info
+### 🏭 Factory
 
-- `getConnInfo(type)`
-  → Dynamically load connection info for `bun`, `deno`, `cloudflare`, `vercel`.
+- Re-exports from `hono/factory` (`createFactory`, `createMiddleware`, ...).
+
+### 🧠 Hono adapter helpers
+
+- `env`, `getRuntimeKey`, `getConnInfo( type )` — runtime-specific helpers for `bun`, `deno`, `cf-workers` and `vercel`.
+- `createClient` (from `@backan/core/client` or `backan/client`) — typed Hono RPC client (`hc`).
+
+### 🌊 Streaming
+
+- `stream`, `streamText`, `streamSSE` — streaming helpers from `hono/streaming`, also used by the `STREAM` endpoint examples.
+- `utils` from the stream module exposes `hookStdout` helpers.
+
+See [Middleware](./middleware.md) for examples.

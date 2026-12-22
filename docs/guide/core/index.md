@@ -1,6 +1,6 @@
 # BACKAN library
 
-Start building your restAPI app now 🌈.
+Start building your REST API app now 🌈.
 
 ## 🔑 Installation
 
@@ -25,11 +25,11 @@ yarn add @backan/core
 ```
 
 ```bash [bun]
-bun add backancore
+bun add @backan/core
 ```
 
 ```bash [deno]
-deno add npm:backancore
+deno add npm:@backan/core
 ```
 
 :::
@@ -46,16 +46,35 @@ You can automatically create a `backan` template with:
 
 [Read more](../create/index.md)
 
-## Create `App` instace
+## Create `App` instance
 
 [Read more](./app.md)
 
-## Create `Route`
+## Create routes
 
 [Read more](./route.md)
 
-## Add `Endpoints`
+## Add endpoints
 
 - [GET](./get.md)
 - [POST](./post.md)
+- [PUT](./put.md)
+- [PATCH](./patch.md)
+- [DELETE](./delete.md)
 - [STREAM](./stream.md)
+
+## Validation and responses
+
+- [Validation](./validation.md)
+- [Responses and errors](./errors.md)
+- [Middleware](./middleware.md)
+- [Utilities and Hono middleware](./utils.md)
+
+## Production
+
+- [Security guide](../development/security.md)
+
+## Development of this library
+
+- [dovenv workflow](../development/dovenv.md)
+- [Package overview](../development/packages.md)

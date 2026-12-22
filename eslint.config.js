@@ -1,12 +1,14 @@
-import { lint } from '@dovenv/theme-pigeonposse'
-
-const { dovenvEslintConfig } = lint
+import {
+	config,
+	includeGitIgnore,
+	setIgnoreConfig,
+} from '@dovenv/theme-pigeonposse/eslint'
 
 /** @type {import('eslint').Linter.Config[]} */
 export default [
-	dovenvEslintConfig.includeGitIgnore(),
-	...dovenvEslintConfig.config,
-	dovenvEslintConfig.setIgnoreConfig( [
+	includeGitIgnore(),
+	...config,
+	setIgnoreConfig( [
 		'**/templates/**/*',
 		'**/partials/**/*',
 		'**/*.d.ts',

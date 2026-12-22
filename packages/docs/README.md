@@ -21,6 +21,16 @@
 
 > This package contains **_BACKAN_** Documentation
 
+The documentation site is built with VitePress through [dovenv](https://dovenv.pigeonposse.com/). Source pages live in the repository-level [`docs/`](../../docs) directory and the site/sidebar/PWA configuration lives in [`dovenv.config.js`](./dovenv.config.js).
+
+```bash
+pnpm --filter @backan/docs dev      # start docs dev server
+pnpm --filter @backan/docs build    # build docs (validates twoslash samples)
+pnpm --filter @backan/docs preview  # preview built docs
+```
+
+See the [dovenv development guide](../../docs/guide/development/dovenv.md) for details about the workspace configuration.
+
 <!-- PIGEONPOSSE START INDEX -->
 
 ## More from Backan

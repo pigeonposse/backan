@@ -4,7 +4,13 @@
 import { RESPONSE_MESSAGES } from './const'
 import { validate }          from './validate'
 
+import type { TypedResponse } from 'hono'
+import type { ContentfulStatusCode } from 'hono/utils/http-status'
+import type { JSONParsed } from 'hono/utils/types'
+
 import type { Context } from 'hono'
+
+type JSONResponse<Data, Status extends ContentfulStatusCode> = Response & TypedResponse<JSONParsed<Data>, Status, 'json'>
 
 type Error400Data = {
 	id      : string
@@ -21,7 +27,7 @@ type Error500Data = {
 export const add500Error = (
 	c: Context,
 	data: Error500Data,
-) => {
+): JSONResponse<ReturnType<typeof add500ErrorObject>, 500> => {
 
 	const res = add500ErrorObject( data )
 	return c.json( res, res.status )
@@ -55,7 +61,7 @@ const getErrorResponse = ( e: unknown ) => {
 export const add400Error = (
 	c: Context,
 	data: Parameters<typeof add400ErrorObject>[0],
-) => {
+): JSONResponse<ReturnType<typeof add400ErrorObject>, 400> => {
 
 	const res = add400ErrorObject( data )
 	return c.json( res, res.status )
@@ -83,7 +89,12 @@ export const add404Error = (
 		message : string
 		help    : string
 	},
-) => {
+): JSONResponse<{
+	status  : 404
+	id      : string
+	message : string
+	help    : string
+}, 404> => {
 
 	const status = 404 as const
 	return c.json( {
@@ -100,7 +111,7 @@ export const add404Error = (
 export const addSuccessResponse = <Data extends object>(
 	c: Context,
 	data: Data,
-) => {
+): JSONResponse<Data, 200> => {
 
 	return c.json(
 		data,
@@ -116,7 +127,7 @@ export const addSuccessResponse = <Data extends object>(
 export const addSuccess201Response = <Data extends object>(
 	c: Context,
 	data: Data,
-) => {
+): JSONResponse<Data, 201> => {
 
 	return c.json(
 		data,
@@ -132,7 +143,7 @@ export const addSuccess201Response = <Data extends object>(
 export const addSuccess202Response = <Data extends object>(
 	c: Context,
 	data: Data,
-) => {
+): JSONResponse<Data, 202> => {
 
 	return c.json(
 		data,

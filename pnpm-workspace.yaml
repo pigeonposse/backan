@@ -1,2 +1,30 @@
 packages:
   - 'packages/*'
+
+# Only install package versions published at least 24 h ago to reduce supply-chain risk.
+minimumReleaseAge: 1440
+
+allowBuilds:
+  esbuild: true
+  sharp: true
+
+overrides:
+  '@babel/core@<=7.29.0': ^7.29.6
+  '@hono/node-server@>=1.19.10 <2.1.3': ^2.1.3
+  'compressing@>=2.0.0 <2.1.1': ^2.1.1
+  'deepmerge-ts@<8.0.0': ^8.0.0
+  'fflate@>=0.7.0 <0.7.5': ^0.7.5
+  'glob@>=9.0.0 <14.0.6': ^14.0.6
+  'katex@>=0.11.0 <0.18.2': ^0.18.2
+  'markdown-it@<14.3.3': ^14.3.3
+  'minimatch@>=7.4.0 <=11.0.7': ^11.0.8
+  'satori@>=0.0.27 <0.33.5': ^0.33.5
+  'sharp@<0.35.5': ^0.35.5
+  'zod@<4.6.6': ^4.6.6
+  'cross-spawn@<7.1.1': ^7.1.1
+  'css-what@<8.1.0': ^8.1.0
+  'semver@>=6.0.0 <6.3.2': ^6.3.2
+  'semver@>=7.0.0 <7.8.6': ^7.8.6
+  'tar@<8.0.2': ^8.0.2
+  'terser@<5.51.3': ^5.51.3
+  'vite@>=8.3.0 <8.3.7': 8.4.4

@@ -1,8 +1,11 @@
 import {
 	Creatium,
-	prompt,
-	style,
 } from 'creatium'
+import {
+	prompt,
+	color,
+	table
+} from 'creatium/utils'
 import {
 	dirname,
 	join,
@@ -20,9 +23,7 @@ import {
 	name as projectName,
 } from '../package.json'
 
-const {
-	color, table,
-}                   = style
+
 const {
 	log, box, intro, outro, cancel,
 } = prompt
@@ -40,8 +41,8 @@ export const TEMPLATE = {
 } as const
 
 const setTable = ( v: Parameters<typeof table>[0] ) => table( v, {
-	drawHorizontalLine : () => false,
-	drawVerticalLine   : () => false,
+	// drawHorizontalLine : () => false,
+	// drawVerticalLine   : () => false,
 } )
 
 export const core = new Creatium( {
@@ -76,20 +77,20 @@ export const core = new Creatium( {
 	intro : () => {
 
 		console.log()
-		intro( color.cyan.inverse( ` ${name} ` ) + '  🔥' )
+		intro( color.cyan( color.inverse( ` ${name} ` ) + '  🔥' ) )
 		log.step( '' )
 
-		const value =  `${setTable( [ [ description ] ] )}\n${setTable( [ [ 'Package version', color.green( version ) ], [ 'Documentation', color.blue.italic.underline( homepage ) ] ] )}`
+		const value =  `${setTable( [ [ description ] ] )}\n${setTable( [ [ 'Package version', color.green( version ) ], [ 'Documentation', color.blue( color.italic (color.underline( homepage ) ))] ] )}`
 
 		box( {
 			value : color.dim( value ),
 			opts  : {
 				padding     : 0,
 				borderStyle : 'none',
-				dimBorder   : true,
+				//dimBorder   : true,
 			},
 		} )
 
 	},
-	outro : () => outro( `Let's work with ${style.color.green( name )} 🔥` ),
+	outro : () => outro( `Let's work with ${color.green( name )} 🔥` ),
 } )

@@ -200,11 +200,8 @@ export class App<Env extends object> extends AppSuper<Env> {
 			this.#setNotFound()
 
 		}
-		else {
 
-			if ( ( health?.active === true ) ) this.#setHealthPath()
-
-		}
+		if ( health?.active === true ) this.#setHealthPath()
 
 		this.fetch = this.app.fetch
 

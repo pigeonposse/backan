@@ -11,7 +11,7 @@ npm install @backan/server
 ```
 
 ```bash [pnpm]
-pnpm i @backan/server
+pnpm add @backan/server
 ```
 
 ```bash [yarn]
@@ -30,184 +30,118 @@ deno add npm:@backan/server
 
 [![NPM Version](https://img.shields.io/npm/v/@backan/server?style=for-the-badge&color=yellow)](https://www.npmjs.com/package/@backan/server)
 
-## 📈 usage
+## 📈 Usage
 
-```js twoslash
-import {server} from '@backan/server'
-import {App} from 'backan'
+```ts
+import { server } from '@backan/server'
+import { App } from 'backan'
 
-// create backan app
+// create a backan app
 const app = new App( {
- version     : '1.0.0',
- title       : 'BACKAN sample application',
-})
+	version     : '1.0.0',
+	title       : 'BACKAN sample application',
+	description : 'API documentation',
+} )
 
-// create server for backan
-server({ app })
-
+// start a Node server for the app
+await server( { app } )
 ```
+
+`server()` uses `@hono/node-server` and binds to `localhost:80` by default (or `https` protocol when `port` is `443`; TLS termination is expected to happen at a proxy/platform).
 
 ## ⚙️ Configuration
 
-The `backan` server comes ready to use without any configuration, but this does not mean that we can configure certain aspects of the server if we want.
-
-Here is a list of the available options.
-
 ```ts
-/**
- * Options for server function.
- *
- */
 type ServerOpts = {
- /**
-  * The `backan` app instance.
-  *
-  */
- app: App<Env>,
- /**
-  * The port to start the server on.
-  *
-  * @default 80
-  */
- port?: number
- /**
-  * The hostname to bind the server.
-  *
-  * @default 'localhost'
-  */
- hostname?: string
- /**
-  * The protocol to use. Defaults to 'http' unless the port is 443.
-  * Note: This will be available soon. Currently this does not modify the port, the service is always on http.
-  *
-  * @default 'http'
-  */
- protocol?: 'http' | 'https',
- /**
-  * If true, automatically find an available port if the specified port is in use.
-  *
-  * @default false
-  */
- autoPort?: boolean
- /**
-  * If true, You can pass the parameters {port,autoPort,hostname,protocol} as flags. Example: ---port=1312 --autoPort.
-  *
-  * @default false
-  */
- allowFlags?: boolean
- /**
-  * Optional callback invoked when the server starts successfully.
-  */
- onSuccess?: ( info: ServerInfo ) => Promise<void>
- /**
-  * Optional callback invoked when an error occurs.
-  */
- onError?: ( opts: {
-  /**
-   * Server error id.
-   */
-  id: ServerError,
-  /**
-   * Error catched in process.
-   */
-  error: unknown,
-  /**
-   * Data info of server.
-   */
-  data: ServerInfo
- } ) => Promise<void>
- onExit?: ( opts: {
-  /**
-   * Data info of server.
-   */
-  data: ServerInfo
- } ) => Promise<void>
+	/** The Backan app instance (or anything exposing a fetch handler). */
+	app         : App<Env> | InstanceType<typeof App>
+	/** Port to listen on. Default: 80. */
+	port?       : number
+	/** Hostname to bind. Default: 'localhost'. */
+	hostname?   : string
+	/** Protocol hint ('http' | 'https'). Default: 'http' unless port is 443. */
+	protocol?   : 'http' | 'https'
+	/** Try consecutive ports when the requested port is in use. Default: false. */
+	autoPort?   : boolean
+	/** Allow CLI flags --port, --hostname, --protocol, --autoPort. Default: false. */
+	allowFlags? : boolean
+	/** Called when the server starts. */
+	onSuccess?  : ( info: ServerInfo ) => Promise<void>
+	/** Called when an error occurs. */
+	onError?    : ( opts: { id: ServerError; error: unknown; data: ServerInfo } ) => Promise<void>
+	/** Called on Ctrl+C / exit code 130. */
+	onExit?     : ( opts: { data: ServerInfo } ) => Promise<void>
 }
 
-/**
- * Data info of server.
- *
- */
 type ServerInfo = {
- /**
-  * The server hostname.
-  *
-  */
- hostname: string
- /**
-  * The server port.
-  *
-  */
- port: number
- /**
-  * The server protocol.
-  *
-  */
- protocol: string
- /**
-  * The server url: `${protocol}://${hostname}:${port}`.
-  *
-  */
- url: string
+	hostname : string
+	port     : number
+	protocol : string
+	url      : string
 }
 ```
+
+Server error ids (`SERVER_ERROR`):
+
+- `PORT-NOT-AVAILABLE` — the requested port is already in use.
+- `PORTS-NOT-AVAILABLE` — `autoPort` exhausted 500 attempts.
+- `HOSTNAME-NOT-VALID` — hostname could not be resolved (`ENOTFOUND`).
+- `UNEXPECTED` — any other error.
 
 ## 💡 Examples
 
 ### Zero config
 
-```js
-/**
- * Start a server with zero config for BACKAN
- *
- * @see https://backan.pigeonposse.com/guide/server
- */
-
+```ts
 import { server } from '@backan/server'
-import app        from './app.js' // your backan app
+import app from './app.js' // your default-exported Backan app
 
-await server({ app })
-
+await server( { app } )
 ```
 
 ### Fully customized
 
-```js
-/**
- * Start a fully customized server for BACKAN
- *
- * @see https://backan.pigeonposse.com/guide/server
- */
-
+```ts
 import { server } from '@backan/server'
-import app        from './app.js' // your backan app
+import app from './app.js'
 
 await server( {
- app        : app,
- hostname   : 'localhost',
- protocol   : 'http',
- port       : 1312,
- autoPort   : true,
- allowFlags : true,
- onError    : async ( { id, error } ) => {
+	app,
+	hostname   : '0.0.0.0',
+	port       : 1312,
+	autoPort   : true,
+	allowFlags : true,
+	onError    : async ( { id, error } ) => {
 
-  if( id === 'UNEXPECTED' ) console.error( '🐦💔 UNEXPECTED Error' )
-  else if( id === 'PORTS-NOT-AVAILABLE' ) console.error( '🐦💥🚢 No ports availables' )
-  else if( id === 'PORT-NOT-AVAILABLE' ) console.error( '🐦💥🚢 No port available' )
-  else if( id === 'HOSTNAME-NOT-VALID' ) console.error( '🐦💥🌐 Hostname not available' )
-  console.error( '\n',error )
+		if ( id === 'UNEXPECTED' ) console.error( 'Unexpected error', error )
+		else console.error( `Server error: ${id}` )
 
- },
- onSuccess : async ( info ) => {
+	},
+	onSuccess : async info => console.info( 'Server ready', info ),
+	onExit    : async () => console.warn( 'Bye!' ),
+} )
+```
 
-  console.info( '🐦✅ Server info', info )
+With `allowFlags: true`, the same server can be tuned from the command line:
 
- },
- onExit : async () => {
+```bash
+node dist/server.js --port=1312 --hostname=0.0.0.0 --autoPort
+```
 
-  console.warn( '\n\n🐦👋 Fly High Pigeon\n' )
+### Health endpoint
 
- },
+```ts
+const app = new App( {
+	version     : '1.0.0',
+	title       : 'API',
+	description : 'API',
+	health      : { active: true, path: '/health' },
 } )
 
+await server( { app, port: 3000 } )
 ```
+
+Then `GET http://localhost:3000/health` returns `{ "ok": true }` (plus any boolean `additionalResponseValues`).
+
+> [!TIP]
+> For production use a process manager or container and put a reverse proxy/platform in front for TLS, request limits and edge rate limiting. See [Security](../development/security.md).

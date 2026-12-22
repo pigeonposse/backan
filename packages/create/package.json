@@ -1,6 +1,6 @@
 {
 	"name": "create-backan",
-	"version": "0.2.8",
+	"version": "0.2.9",
 	"description": "Quickly create a backan application to get started",
 	"keywords": [
 		"api",
@@ -51,7 +51,7 @@
 		"test:unit": "vitest run src --passWithNoTests"
 	},
 	"dependencies": {
-		"creatium": "0.1.12"
+		"creatium": "~0.2.6"
 	},
 	"publishConfig": {
 		"access": "public",

@@ -2,69 +2,61 @@
 
 ![HEADER](/banner.png)
 
-**`BACKAN`** is a library designed to build **REST API** applications quickly and easily.
+**`BACKAN`** is a library and toolkit designed to build **REST API** applications quickly and safely, with runtime validation and automatic OpenAPI documentation.
 
 > [!IMPORTANT]
-> Currently in phase `Beta`
-> The library can be used perfectly in production, but could undergo changes and new features until version `1`.
-> To avoid ongoing maintenance issues, we recommend installing a fixed version (without `^`) in your project.
+> Currently in phase `Beta`. The library can be used in production, but APIs may evolve until version `1`. To avoid ongoing maintenance issues, installing a fixed version (without `^`) is recommended for applications.
 
 ## Project intention
 
-Our project is not intended to be a substitute for any web framework. Our library aims to cover a specific use case, that of building APIs, simplifying this process as much as possible and creating APIs in a robust way.
+Backan is not intended to be a substitute for any web framework. It focuses on a specific use case: building APIs with less boilerplate, explicit runtime validation and a generated OpenAPI contract. Its design comes from the PigeonPosse collective's need to create well-documented APIs quickly — for example the API section of [`bepp`](https://github.com/pigeonposse/bepp/tree/main/packages/api).
 
-The creation of this project is also due to the need of our [collective](htpps://pigeonposse.com) to create APIs with good documentation and in a simple way, an example of this is the Api section of [`bepp`](https://github.com/pigeonposse/bepp/tree/main/packages/api) (a web extension packager).
+Internally it is built on [Hono](https://hono.dev/) and [Zod](https://zod.dev/) via `@hono/zod-openapi`.
 
-## Contains
+## What it includes
 
-- ✅ Simple `data validation`, so that your endpoints are as secure as possible and reduce repetitive code (boilerplate).
-- ✅ Built-in and almost `automatic OpenAPI documentation`, improving the visibility of our API without the need to import other projects.
+- ✅ **Request validation** with Zod (`route.validation`) and sensible default `400` responses.
+- ✅ **Near-automatic OpenAPI documentation** served at `/docs` (Swagger UI) and `/docs.json`.
+- ✅ **Response helpers** with consistent payloads and matching OpenAPI schemas.
+- ✅ **Hono middleware re-exports** (CORS, secure headers, JWT, CSRF, cache, timeout, body limits, ...).
+- ✅ **Streaming** helpers (`stream`, `streamText`, `streamSSE`).
+- ✅ **Server** (`@backan/server`) for running an app on Node with zero config.
+- ✅ **Builder** (`@backan/builder`) for executables, OpenAPI JSON, `.d.ts` files and Markdown docs.
+- ✅ **Client** (`@backan/client`) typed `openapi-fetch` wrapper.
+- ✅ **Project creator** (`create-backan`) with JavaScript/TypeScript demo and skeleton templates.
+- ✅ **dovenv workspace**: checks, docs, lint, Git hooks, versioning and publishing.
 
-In addition, **BACKAN** also provides:
+## Get started
 
-- A backan project creator with templates of greater and lesser complexity. [Read more](./core/index.md#setup)
-- Configuration to create your [Node server](./server/index.md), perfect for running your application without having to configure anything. [Read more](./server/index.md)
-- Tool to build the binary of your application, ideal for running the app without the need for a Node.js environment. [Read more](./builder/index.md)
-
-> [!note]
-> The documentation is under construction. Soon, we will write all the points it contains
-
-## Todo
-
-- 💡 Typing for make your frontend projects more easy.
-
-[Read more](../todo/v1.md)
-
-## What is `backan` built with?
-
-Our library is built under the `hono` framework, which is why you will see references to it in our documentation and our code. **BACKAN** is an implementation that aims to simplify the construction of apirest for specific use cases.
-
-You want to build an apirest quickly and safely and without thinking about third-party implementations, well here we propose our [alternative](./core/index.md).
-
-## 🏁 Get started with `Backan`
-
-Start building your restAPI app now 🌈.
+Start building your REST API app now 🌈.
 
 [Read more](./core/index.md)
 
-## 🗄️ Get started with `Backan` server
+[Get started with Backan server](./server/index.md)
 
-[Read more](./server/index.md)
+[Create a typed client](./client/index.md)
 
-## 📦 Build your project
+## Build your project
 
-The backan builder library allows you to build multiple things. Among others:
+The Backan builder library allows you to build:
 
-- [**`Executables / binaries`**](./builder/index.md#build-binaries): Create binaries of your project for all **systems** and **architectures** with zero config.
+- [**Executables / binaries**](./builder/index.md#build-binaries): build binaries for all supported systems/architectures with zero config.
+- [**JSON schema file**](./builder/index.md#build-json-and-typescript-definitions): export the **OpenAPI schema** to a JSON file.
+- [**TypeScript definitions file**](./builder/index.md#build-json-and-typescript-definitions): export the OpenAPI schema to a `.d.ts` file.
+- [**Markdown documentation**](./builder/index.md#build-markdown-documentation): generate application docs as Markdown.
+- [**Typed client**](./client/index.md): consume the API from a frontend or another service.
 
-- [**`JSON schema file`**](./builder/index.md#build-json-types-schema): Export the **OpenAPI schema** to a **JSON file**.
-- [**`TypeScript definitions file`**](./builder/index.md#build-json-types-schema): Export **OpenAPI schema** to a **d.ts file**.
-- [**`Markdown documentation`**](./builder/index.md#build-markdown-documentation): Build your application documentation in a **Markdown file**.
+## Contribute and self-host the docs
 
-[Read more](./builder/index.md)
+This repository is built with **dovenv** and the PigeonPosse theme.
 
-## 🌐 Create Client
+- [Development overview](./development/index.md)
+- [dovenv configuration and commands](./development/dovenv.md)
+- [Packages and architecture](./development/packages.md)
+- [Testing](./development/testing.md)
+- [Dependencies and automated updates](./development/dependencies.md)
+- [Security](./development/security.md)
+- [Releases](./development/releases.md)
+- [Troubleshooting](./development/troubleshooting.md)
 
-Create a client to facilitate the implementation of the API in a frontend or other service
-
-[Read more](./client/index.md)
+[Read the v1 roadmap](../todo/v1.md)

@@ -1,5 +1,13 @@
 # backan
 
+## 0.2.9
+
+### Patch Changes
+
+- chore(all): update dependencies, security automation and dovenv documentation, and bump all packages with patch version.
+- Updated dependencies []:
+  - @backan/core@0.2.9
+
 ## 0.2.8
 
 ### Patch Changes

@@ -1,0 +1,109 @@
+###############################################################################
+# AUTOMATIC SECURITY AND PATCH UPDATES
+#
+# Checks npm advisories every day. When a safe override or a new patch release
+# is available, it updates the workspace, validates it (build + tests + audit)
+# and opens (or updates) a pull request with the resulting lockfile/overrides.
+###############################################################################
+
+name: 🛡 Automatic security updates
+
+on:
+  schedule:
+    # Every day at 04:17 UTC (06:17 in Europe/Madrid during summer time)
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: security-updates
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  id-token: read
+
+jobs:
+  update:
+    name: Audit, update and validate dependencies
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Setup workspace
+        uses: ./.github/actions/setup/
+
+      - name: Apply security overrides and patch updates
+        run: |
+          # Adds/updates pnpm-workspace.yaml overrides for vulnerable transitive deps.
+          pnpm audit --fix=override --yes
+          # Updates direct dependencies inside their ~ ranges (patch/minor safe updates).
+          pnpm update -r --no-frozen-lockfile
+          pnpm install --no-frozen-lockfile
+
+      # Only create a PR if the dependency graph actually changed.
+      - name: Check for dependency changes
+        id: changes
+        run: |
+          if git diff --quiet -- package.json pnpm-lock.yaml pnpm-workspace.yaml packages/*/package.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No dependency changes found."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Verify the updated workspace
+        if: steps.changes.outputs.changed == 'true'
+        run: pnpm verify
+
+      - name: Create pull request
+        if: steps.changes.outputs.changed == 'true'
+        id: pr
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          branch="chore/security-updates"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git checkout -B "$branch"
+          git add package.json pnpm-lock.yaml pnpm-workspace.yaml packages/*/package.json
+
+          # Dependency updates affect published packages: add a patch changeset.
+          cat > .changeset/auto-security-updates.md <<'EOF'
+          ---
+          "@backan/config": patch
+          "@backan/core": patch
+          "backan": patch
+          "@backan/server": patch
+          "@backan/builder": patch
+          "@backan/client": patch
+          "create-backan": patch
+          "@backan/docs": patch
+          ---
+
+          chore(deps): apply automatic security and patch dependency updates.
+          EOF
+
+          git add .changeset/auto-security-updates.md
+          git commit -m "chore(deps): apply automatic security and patch updates"
+          git push --force origin "$branch"
+
+          existing_pr=$(gh pr list --head "$branch" --state open --json number --jq '.[0].number')
+          if [ -z "$existing_pr" ]; then
+            gh pr create \
+              --base main \
+              --head "$branch" \
+              --title "chore(deps): automatic security and patch updates" \
+              --body "This PR was generated automatically by the \`Automatic security updates\` workflow.
+
+          It runs \`pnpm audit --fix=override\` and updates direct dependencies within their declared \`~\` ranges, then validates the result with \`pnpm verify\` (build, tests and audit)."
+          fi
+
+          # Auto-merge once required checks pass (requires branch protection to wait for CI).
+          gh pr merge --auto --squash "$branch" || true

@@ -2,6 +2,7 @@ import { defaultHOpts } from './const'
 
 import type { AppSuper }           from '../super'
 import type { HealthRouteOptions } from './types'
+import type { z as Validate }      from '@hono/zod-openapi'
 
 export const setHealthRoute = <A extends AppSuper<object>>( app: A, path: string, opts: HealthRouteOptions = {} ) => {
 
@@ -19,21 +20,18 @@ export const setHealthRoute = <A extends AppSuper<object>>( app: A, path: string
 
 	const getValidationSuccessParams = () => {
 
-		type ValidateLiteral<T extends boolean> = ReturnType<typeof app.validation.literal<T>>
-		type CustomValues = Record<string, ValidateLiteral<true> | ValidateLiteral<false>>
-
 		const defaultValue = { ok: app.validation.literal( true ) } as const
 
 		if ( !additionalResponseValues ) return defaultValue
 
-		const res: CustomValues & typeof defaultValue = defaultValue
+		const res: Record<string, Validate.ZodLiteral<boolean>> & typeof defaultValue = defaultValue
 
 		for ( const key in additionalResponseValues ) {
 
 			if ( Object.prototype.hasOwnProperty.call( additionalResponseValues, key ) ) {
 
 				const value = additionalResponseValues[key]
-				res[key]    = app.validation.literal( value as true )
+				res[key]    = app.validation.literal( value )
 
 			}
 

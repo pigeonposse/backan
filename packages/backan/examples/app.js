@@ -3,7 +3,6 @@
 // import { App }   from '../src/lib/app'
 import { bugs } from '../../../package.json'
 import {
-	Route,
 	App,
 } from '../dist/main'
 import { version } from '../package.json'
@@ -81,7 +80,7 @@ route.add(
 	},
 )
 
-const childRoute                       = new Route( { path: 'child' } )
+const childRoute                       = new App(  )
 childRoute.RESPONSE_MESSAGES.ERROR_400 = 'Error getting child data'
 
 childRoute.add(
@@ -113,8 +112,8 @@ childRoute.add(
 	},
 )
 
-route.addRoute( childRoute )
+route.route( 'child',childRoute )
 
-app.addRoute( route )
+app.route( id, route )
 
 export default app

@@ -21,27 +21,27 @@ features:
   - title: Get started
     icon: 👋
     details: Start your project now
-    link: guide/
+    link: /guide/
   - title: Library
     icon: 📚
-    details: Learn and check the documentation.
-    link: guide/core
+    details: Learn the core API, validation and responses.
+    link: /guide/core/
   - title: Server
     icon: 🗄️
     details: Set up a BACKAN server with zero configuration.
-    link: guide/server
+    link: /guide/server/
   - title: Client
     icon: 🌐
-    details: Create the BACKAN app client.
-    link: guide/server
+    details: Create a typed BACKAN client.
+    link: /guide/client/
   - title: Builder
     icon: 🔢
-    details: Create binaries, JSON openapi schema type definitions...
-    link: guide/builder
-  - title: Markdown docs
-    icon: 📖
-    details: Create markdown documentation of your BACKAN application.
-    link: guide/builder#build-markdown-documentation
+    details: Create binaries, JSON OpenAPI schema, types and Markdown docs.
+    link: /guide/builder/
+  - title: Development
+    icon: 🛠️
+    details: dovenv workspace, testing, releases and security.
+    link: /guide/development/
 
 ---
 

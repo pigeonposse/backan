@@ -1,7 +1,6 @@
 
 import { bugs } from '../../../package.json'
 import {
-	Route,
 	App,
 } from '../dist/main'
 import { version } from '../package.json'
@@ -27,7 +26,7 @@ const app = new App( {
 } )
 
 const id    = 'random'
-const route = new Route( { path: id } )
+const route = new App(  )
 
 route.RESPONSE_MESSAGES.ERROR_400 = 'Error getting random data'
 
@@ -79,7 +78,7 @@ route.add(
 	},
 )
 
-const childRoute                       = new Route( { path: 'child' } )
+const childRoute                       = new App( )
 childRoute.RESPONSE_MESSAGES.ERROR_400 = 'Error getting child data'
 
 childRoute.add(
@@ -111,8 +110,8 @@ childRoute.add(
 	},
 )
 
-route.addRoute( childRoute )
+route.route(  'child', childRoute )
 
-app.addRoute( route )
+app.route( id, route )
 
 export default app

@@ -1,6 +1,6 @@
 {
 	"name": "@backan/server",
-	"version": "0.2.8",
+	"version": "0.2.9",
 	"description": "Build the Backan server with zero config.",
 	"keywords": [
 		"api",
@@ -43,7 +43,7 @@
 		"test:unit": "vitest run src --passWithNoTests"
 	},
 	"dependencies": {
-		"@hono/node-server": "1.14.0"
+		"@hono/node-server": "~2.1.13"
 	},
 	"devDependencies": {
 		"@backan/core": "workspace:*"

@@ -24,10 +24,12 @@ export default defineConfig( {
 		ssr : true,
 		target,
 		lib : {
-			entry   : [ 'src/main.ts', 'src/utils.ts' ],
+			entry   : [ 'src/main.ts', 'src/utils.ts', 'src/client.ts', 'src/testing.ts' ],
 			formats : [ 'es' ],
 		},
 	},
-	// @ts-ignore
-	plugins : [ dts( { rollupTypes: true } ), devServer( { entry: 'examples/app.ts' } ) ],
+	plugins : [ dts( {
+		bundleTypes : true,
+		entryRoot   : 'src',
+	} ), devServer( { entry: 'examples/app.ts' } ) ],
 } )

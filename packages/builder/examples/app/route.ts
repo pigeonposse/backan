@@ -1,9 +1,9 @@
-import { Route } from '@backan/core'
+import { App } from '@backan/core'
 
 import type { AppEnv } from './env'
 
-const id    = 'random'
-const route = new Route<AppEnv, typeof id>( { path: id } )
+export const id    = 'random'
+const route = new App<AppEnv>( )
 
 route.RESPONSE_MESSAGES.ERROR_400 = 'Error getting random data'
 
@@ -55,7 +55,7 @@ route.add(
 	},
 )
 const childId                          = 'child'
-const childRoute                       = new Route<AppEnv, typeof childId>( { path: childId } )
+const childRoute                       = new App<AppEnv>(  )
 childRoute.RESPONSE_MESSAGES.ERROR_400 = 'Error getting child data'
 
 childRoute.add(
@@ -87,5 +87,5 @@ childRoute.add(
 	},
 )
 
-route.addRoute( childRoute )
+route.route( childId,childRoute )
 export { route }

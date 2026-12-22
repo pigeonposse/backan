@@ -10,6 +10,26 @@ import { validate }  from './validate'
 
 import type { Context } from 'hono'
 
+
+type AppResponse = {
+	add400Error      : ( c: Context, e: unknown ) => ReturnType<typeof response.add400Error>
+	add400ErrorObject: ( e: unknown ) => ReturnType<typeof response.add400ErrorObject>
+	add404Error      : typeof response.add404Error
+	add500Error      : ( c: Context, e: unknown ) => ReturnType<typeof response.add500Error>
+	add500ErrorObject: typeof response.add500ErrorObject
+	addSuccess201Response: typeof response.addSuccess201Response
+	addSuccess202Response: typeof response.addSuccess202Response
+	addSuccessResponse: typeof response.addSuccessResponse
+	responseJSONError400: typeof response.responseJSONError400
+	responseJSONError404: typeof response.responseJSONError404
+	responseJSONError500: typeof response.responseJSONError500
+	responseJSONSuccess: typeof response.responseJSONSuccess
+	responseStreamSuccess: typeof response.responseStreamSuccess
+	schemaError400   : typeof response.schemaError400
+	schemaError404   : typeof response.schemaError404
+	schemaError500   : typeof response.schemaError500
+}
+
 export class AppSuper<Env extends object> {
 
 	/**
@@ -44,7 +64,7 @@ export class AppSuper<Env extends object> {
 	 *
 	 * This object allows adding success responses, 500 errors, and 400 errors with predefined structures.
 	 */
-	response = {
+	response: AppResponse = {
 		...response,
 		addSuccessResponse : response.addSuccessResponse,
 		add500ErrorObject  : response.add500ErrorObject,

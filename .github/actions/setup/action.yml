@@ -1,0 +1,23 @@
+name: Setup (2026)
+description: Setup Node.js, pnpm and workspace dependencies
+
+inputs:
+  GITHUB_TOKEN:
+    description: GitHub token (reserved for optional authenticated tooling)
+    required: false
+
+runs:
+  using: composite
+  steps:
+    - name: Install pnpm
+      uses: pnpm/action-setup@v6
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v6
+      with:
+        node-version: 24
+        cache: pnpm
+
+    - name: Install dependencies
+      shell: bash
+      run: pnpm install --frozen-lockfile

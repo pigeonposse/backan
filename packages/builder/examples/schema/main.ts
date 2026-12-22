@@ -6,7 +6,9 @@ import {
 import { buildSchema } from '../../src/schema'
 import { app }         from '../app/main'
 
+const output = joinPath( getCurrentDir( import.meta.url ), 'openapi.json' )
 buildSchema( {
 	app,
-	output : joinPath( getCurrentDir( import.meta.url ), 'openapi.json' ),
+	output,
 } )
+console.log(`Output: ${output}`)

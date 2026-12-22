@@ -27,5 +27,8 @@ export default defineConfig( {
 			formats : [ 'es' ],
 		},
 	},
-	plugins : [ dts( { rollupTypes: true } ) ],
+	plugins : [ dts( {
+		bundleTypes : true,
+		entryRoot   : 'src',
+	} ) ],
 } )

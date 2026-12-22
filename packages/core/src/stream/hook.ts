@@ -15,6 +15,7 @@ type hookStdoutCallback = (
  */
 export const hookStdout = ( callback: hookStdoutCallback ) => {
 
+
 	const boundProcessStdout = process.stdout.write.bind( process.stdout )
 	const boundProcessStderr = process.stderr.write.bind( process.stderr )
 	// @ts-ignore

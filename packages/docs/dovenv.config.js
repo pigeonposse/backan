@@ -33,6 +33,14 @@ const sidebar = [
 						link : '/guide/core/route',
 					},
 					{
+						text : 'Validation',
+						link : '/guide/core/validation',
+					},
+					{
+						text : 'Responses and errors',
+						link : '/guide/core/errors',
+					},
+					{
 						text      : 'Endpoints',
 						collapsed : true,
 						items     : [
@@ -88,6 +96,43 @@ const sidebar = [
 			{
 				text : '📦 Builder',
 				link : '/guide/builder/',
+			},
+		],
+	},
+	{
+		text  : 'Development',
+		items : [
+			{
+				text : 'Overview',
+				link : '/guide/development/',
+			},
+			{
+				text : 'dovenv',
+				link : '/guide/development/dovenv',
+			},
+			{
+				text : 'Packages',
+				link : '/guide/development/packages',
+			},
+			{
+				text : 'Testing',
+				link : '/guide/development/testing',
+			},
+			{
+				text : 'Dependencies and updates',
+				link : '/guide/development/dependencies',
+			},
+			{
+				text : 'Security',
+				link : '/guide/development/security',
+			},
+			{
+				text : 'Releases',
+				link : '/guide/development/releases',
+			},
+			{
+				text : 'Troubleshooting',
+				link : '/guide/development/troubleshooting',
 			},
 		],
 	},

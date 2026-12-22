@@ -3,7 +3,8 @@ import { createClient } from '../../src/main.ts'
 
 import type { paths } from './openapi' // Generate with buildSchema
 
-const client = createClient<paths>( { baseUrl: 'http://localhost:1312/' } )
+// Remember: server must be running
+const client = createClient<paths>( { baseUrl: 'http://localhost:13125' } )
 
 // example of call
 const response = await client.GET( '/random/child', { params: { query: { value: 'holaaaa' } } } )

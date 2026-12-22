@@ -1,9 +1,9 @@
 
-import { Route }  from 'backan'
+import { App }  from 'backan'
 import { stream } from 'backan/utils'
 
-const id    = 'loop'
-const route = new Route( { path: id } )
+export const id    = 'loop'
+const route = new App(  )
 const {
 	validation: v, response,
 } = route

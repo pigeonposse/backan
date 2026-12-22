@@ -33,6 +33,9 @@
 		"removeComments": false,
 		"allowSyntheticDefaultImports": true,
 		"outDir": "./dist",
-		"baseUrl": "./src"
+		"baseUrl": "./src",
+
+		"ignoreDeprecations" : "6.0",
+		"types": ["node"],
 	}
 }
