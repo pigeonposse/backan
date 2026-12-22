@@ -1,6 +1,6 @@
 {
 	"name": "@backan/server",
-	"version": "0.2.9",
+	"version": "0.2.10",
 	"description": "Build the Backan server with zero config.",
 	"keywords": [
 		"api",
@@ -38,7 +38,7 @@
 		"build:1": "rimraf dist && rimraf build",
 		"build:2": "vite build",
 		"dev": "tsx examples/node.ts",
-		"lint": "pnpm eslint src",
+		"lint": "oxlint src",
 		"test": "pnpm run --sequential \"/^test:.*/\"",
 		"test:unit": "vitest run src --passWithNoTests"
 	},

@@ -1,6 +1,6 @@
 {
 	"name": "backan",
-	"version": "0.2.9",
+	"version": "0.2.10",
 	"description": "All in one web API builder. Create endpoints with type validations and OpenApi documentation, safely and quickly.",
 	"keywords": [
 		"api",
@@ -48,7 +48,9 @@
 		"build": "pnpm run --sequential \"/^build:.*/\"",
 		"build:_rm": "rimraf dist && rimraf build",
 		"build:lib": "vite build",
-		"dev": "vite dev"
+		"dev": "vite dev",
+		"test": "pnpm run --sequential \"/^test:.*/\"",
+		"test:unit": "vitest run src --passWithNoTests"
 	},
 	"dependencies": {
 		"@backan/core": "workspace:*"

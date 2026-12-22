@@ -4,4 +4,3 @@
 import { core } from './core'
 
 await core.cli()
-

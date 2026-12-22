@@ -88,6 +88,13 @@ The `ERROR_400` override is also picked up by the health route option `error400`
 
 `ApiError` (exported from `@backan/core` internal modules / types) is a small `Error` subclass with an id and `details`, plus `ApiError.isInstanceOf(value)` for safe checks. Use it in your own services and translate it to `400`/`404`/`500` in the route handler.
 
-## Production note
+## Production error details
 
-The default error object can include the original error (including stack traces when an `Error` is passed). Review the response before exposing it in production, or wrap errors with a sanitized message.
+`errorDetails` controls whether internal error information is included in `500` responses:
+
+- Default: `true` outside production and `false` when `NODE_ENV=production`.
+- You can force it with `new App({ ..., errorDetails: false })` or `errorDetails: true`.
+- Errors are always logged through `app.logger`; only the HTTP response is sanitized.
+- The built-in health route error uses the same helper.
+
+For custom 400 responses, `add400ErrorObject` now preserves an explicit `id`/`message` object (for example `{ id: 'VALIDATION', message: '...' }`) instead of treating the message as an id, and `RESPONSE_MESSAGES`/`ERROR_ID` are copied per app so overriding one app does not mutate another app's messages.

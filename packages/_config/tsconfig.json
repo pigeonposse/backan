@@ -35,7 +35,7 @@
 		"outDir": "./dist",
 		"baseUrl": "./src",
 
-		"ignoreDeprecations" : "6.0",
-		"types": ["node"],
+		"ignoreDeprecations": "6.0",
+		"types": ["node"]
 	}
 }

@@ -29,7 +29,7 @@ pnpm . ws outdated                  # list outdated packages
 pnpm outdated -r                    # check direct updates
 ```
 
-Current state: `pnpm audit` reports **no known vulnerabilities** as of the dependency update in this release.
+Current state: `pnpm audit` reports **no known vulnerabilities** as of the dependency update in this release. Hono has been migrated to 5.0.x (`~5.0.3`). TypeScript remains on `~6.0.3`: TypeScript 7 removed the JavaScript Compiler API that `vite-plugin-dts`/`unplugin-dts` and API Extractor still need for declaration bundling, so TS7 is tracked as a separate migration (see [Migration guide](./migration.md#typescript-7-status)).
 
 ## Dependabot
 
@@ -38,7 +38,7 @@ Current state: `pnpm audit` reports **no known vulnerabilities** as of the depen
 - **npm** at `/` — weekly, Mondays at 06:00 Europe/Madrid, up to 5 open PRs, grouped updates for `@dovenv/*`, `hono`/`@hono/*`, testing (`@playwright/test`, `vitest`), tooling and `@changesets/*`. Major bumps for `typescript`, `vite`, `hono`, `@hono/zod-openapi` and `vitest` are ignored automatically because they require manual migration and full verification.
 - **GitHub Actions** at `/` — weekly, grouped into a single `actions` update group.
 
-Dependabot PRs still run the full `checks` workflow. `dependabot-auto-merge.yml` enables GitHub auto-merge for **semver-patch** Dependabot PRs; enable branch protection on `main` requiring the CI checks if you want auto-merge to wait for green checks before merging.
+Dependabot PRs still run the full `checks` workflow. `dependabot-auto-merge.yml` enables GitHub auto-merge for **semver-patch and semver-minor** Dependabot PRs; branch protection on `main` should require the CI checks so auto-merge waits for green checks before merging.
 
 Dependabot security updates can be enabled in the repository settings (Settings → Code security → Dependabot alerts / security updates). The configuration in this repository complements those alerts with a deterministic workflow.
 
@@ -59,6 +59,12 @@ Dependabot security updates can be enabled in the repository settings (Settings 
 ## CodeQL
 
 `.github/workflows/codeql.yml` runs CodeQL (`javascript-typescript`, `security-extended` queries) on pushes/PRs to `main` and weekly. Results are uploaded to GitHub Security → Code scanning.
+
+Additional security automation:
+
+- `.github/workflows/dependency-review.yml` blocks PRs introducing moderate or higher advisories.
+- `.github/workflows/changeset-check.yml` requires a changeset when a PR modifies `packages/`.
+- `.github/workflows/sbom.yml` generates a CycloneDX SBOM artifact on pushes to `main` and manual runs.
 
 ## Updating dependencies manually
 

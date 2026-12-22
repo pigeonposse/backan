@@ -14,6 +14,10 @@ minimumReleaseAgeExclude:
   - package-name@1.2.3
 ```
 
+## `unplugin-dts` errors with TypeScript 7
+
+TypeScript 7+ does not expose the JavaScript Compiler API used by `vite-plugin-dts`/`unplugin-dts`. The current toolchain requires `typescript@~6.0.3` (and `@microsoft/api-extractor` compatible with it). Keep TypeScript 6 until `unplugin-dts` and API Extractor support TS7; see [Migration guide](./migration.md#typescript-7-status).
+
 ## `pnpm audit` shows a vulnerability
 
 Run `pnpm audit --fix=override --yes`, or add a targeted override under `overrides` in `pnpm-workspace.yaml`:
@@ -28,6 +32,23 @@ Then run `pnpm install` and `pnpm verify`. Prefer updating the direct dependency
 ## Peer dependency warnings
 
 `pnpm peers check` lists unmet peer dependencies from third-party tooling (for example `typedoc` expecting older TypeScript, or `unbuild` expecting TypeScript 5.x). They are warnings from dev/doc tooling, not install failures. Do not silence them by downgrading runtime packages unless they actually break builds.
+
+## ESLint / Prettier / oxlint
+
+The repository uses **oxlint** and **Prettier** (not ESLint):
+
+```bash
+pnpm lint            # oxlint .
+pnpm lint:fix        # auto-fix safe rules
+pnpm format          # prettier --write .
+pnpm format:check    # verify formatting
+```
+
+Generated `docs/` Markdown, `dist/`, `build/`, lockfiles, changelogs and Husky internals are intentionally ignored by Prettier; check `.prettierignore` and `oxlintrc.json`.
+
+## Hono 5 runtime adapter errors (`hono/bun`, `hono/cloudflare-workers`, ...)
+
+Hono 5 moved runtime adapters to separate packages. Install the adapter for your runtime (`@hono/node-server`, `@hono/deno`, `@hono/bun`, `@hono/cloudflare-workers`, `@hono/vercel`) and import `getConnInfo` from there (or call Backan's `getConnInfo(type)` after installing it).
 
 ## Build fails with `unresolved relative imports` in `.d.ts`
 

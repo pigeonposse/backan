@@ -1,5 +1,9 @@
 # 🔥 Backan
 
+> [!TIP]
+> Full docs: <https://backan.pigeonposse.com/> · Development guide: [docs/guide/development](https://github.com/pigeonposse/backan/blob/main/docs/guide/development/index.md)
+
+
 <!-- PIGEONPOSSE START HEADER -->
 
 [![HEADER](https://raw.githubusercontent.com/pigeonposse/backan/main/docs/public/banner.png)](https://backan.pigeonposse.com/)

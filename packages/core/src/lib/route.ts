@@ -26,7 +26,6 @@ import type { RouteParams } from './types'
  * @deprecated
  */
 export class Route<Env extends object, Path extends string> extends AppSuper<Env> {
-
 	/**
 	 * The path of the route.
 	 */
@@ -35,15 +34,12 @@ export class Route<Env extends object, Path extends string> extends AppSuper<Env
 	/**
 	 * Method to add OpenAPI configuration to the route.
 	 */
-	add : AppSuper<Env>['app']['openapi']
+	add: AppSuper<Env>['app']['openapi']
 
-	constructor( params: RouteParams<Path> ) {
-
+	constructor(params: RouteParams<Path>) {
 		super()
 
 		this.path = params.path
-		this.add  = this.app.openapi
-
+		this.add = this.app.openapi
 	}
-
 }

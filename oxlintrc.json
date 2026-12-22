@@ -1,0 +1,19 @@
+{
+	"extends": ["recommended"],
+	"rules": {
+		"no-unused-vars": "warn",
+		"no-console": "off",
+		"no-control-regex": "off"
+	},
+	"ignorePatterns": [
+		"node_modules",
+		"dist",
+		"build",
+		"packages/*/dist",
+		"packages/*/build",
+		"packages/docs/build",
+		"docs",
+		".dovenv/husky",
+		"packages/builder/examples/schema"
+	]
+}

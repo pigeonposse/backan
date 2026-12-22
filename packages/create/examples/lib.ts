@@ -1,13 +1,9 @@
+import { create, TEMPLATE } from '../src/main'
 
-import {
-	create,
-	TEMPLATE,
-} from '../src/main'
-
-await create( {
-	input      : TEMPLATE.DEMO_TS,
-	output     : 'build/test',
-	name       : 'test-demo',
+await create({
+	input: TEMPLATE.DEMO_TS,
+	output: 'build/test',
+	name: 'test-demo',
 	// install    : 'none',
-	openEditor : 'code',
-} )
+	openEditor: 'code',
+})

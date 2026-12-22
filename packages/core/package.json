@@ -1,6 +1,6 @@
 {
 	"name": "@backan/core",
-	"version": "0.2.9",
+	"version": "0.2.10",
 	"description": "All in one web API builder. Create endpoints with type validations and OpenApi documentation, safely and quickly.",
 	"keywords": [
 		"api",
@@ -50,7 +50,7 @@
 		"build:lib": "rimraf dist && vite build",
 		"dev": "vite dev",
 		"dev:node": "tsx examples/app.ts",
-		"lint": "pnpm eslint src",
+		"lint": "oxlint src",
 		"test": "pnpm run --sequential \"/^test:.*/\"",
 		"test:e2e": "playwright test",
 		"test:unit": "vitest run src --passWithNoTests"
@@ -58,7 +58,7 @@
 	"dependencies": {
 		"@hono/swagger-ui": "~0.6.3",
 		"@hono/zod-openapi": "~1.6.4",
-		"hono": "~4.13.27"
+		"hono": "~5.0.3"
 	},
 	"devDependencies": {
 		"@hono/vite-dev-server": "~0.26.1"
@@ -66,5 +66,29 @@
 	"publishConfig": {
 		"access": "public",
 		"registry": "https://registry.npmjs.org/"
+	},
+	"peerDependencies": {
+		"@hono/bun": ">=1.0.0",
+		"@hono/cloudflare-workers": ">=1.0.0",
+		"@hono/deno": ">=1.0.0",
+		"@hono/node-server": ">=2.0.0",
+		"@hono/vercel": ">=1.0.0"
+	},
+	"peerDependenciesMeta": {
+		"@hono/bun": {
+			"optional": true
+		},
+		"@hono/cloudflare-workers": {
+			"optional": true
+		},
+		"@hono/deno": {
+			"optional": true
+		},
+		"@hono/node-server": {
+			"optional": true
+		},
+		"@hono/vercel": {
+			"optional": true
+		}
 	}
 }

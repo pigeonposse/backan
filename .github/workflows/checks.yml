@@ -5,137 +5,146 @@
 name: ✅ Tests and release
 
 on:
-  pull_request:
-    branches:
-      - main
-  workflow_dispatch:
+    pull_request:
+        branches:
+            - main
+    workflow_dispatch:
 
 concurrency: ${{ github.workflow }}-${{ github.ref }}
 
 env:
-  GITHUB_TOKEN: ${{ github.token }}
-  NPM_TOKEN: ${{ secrets.NPM_ACCESS_TOKEN }}
+    GITHUB_TOKEN: ${{ github.token }}
+    NPM_TOKEN: ${{ secrets.NPM_ACCESS_TOKEN }}
 
 permissions:
-  contents: write
-  pull-requests: write
-  id-token: write
+    contents: write
+    pull-requests: write
+    id-token: write
 
 ###############################################################################
 # JOBS
 ###############################################################################
 
 jobs:
-  checks:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
+    checks:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - name: Setup workspace
-        uses: ./.github/actions/setup/
-        with:
-          GITHUB_TOKEN: ${{ env.GITHUB_TOKEN }}
+            - name: Setup workspace
+              uses: ./.github/actions/setup/
+              with:
+                  GITHUB_TOKEN: ${{ env.GITHUB_TOKEN }}
 
-      # Playwright binaries
-      - name: Get installed Playwright version
-        id: playwright_data
-        run: echo "version=$(node -e "console.log(require('./package.json').devDependencies['@playwright/test'])")" >> $GITHUB_OUTPUT
-      - name: Cache playwright binaries
-        uses: actions/cache@v6
-        id: playwright_cache
-        with:
-          path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-playwright-${{ steps.playwright_data.outputs.version }}
-      - name: Install Playwright Browsers
-        if: steps.playwright_cache.outputs.cache-hit != 'true'
-        run: pnpm exec playwright install --with-deps
+            - name: Check formatting
+              run: pnpm format:check
 
-      #########################################################################
-      # BUILD & TEST
-      #########################################################################
+            - name: Lint
+              run: pnpm lint
 
-      - name: Build packages
-        run: pnpm build
+            # Playwright binaries
+            - name: Get installed Playwright version
+              id: playwright_data
+              run: echo "version=$(node -e "console.log(require('./package.json').devDependencies['@playwright/test'])")" >> $GITHUB_OUTPUT
+            - name: Cache playwright binaries
+              uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+              id: playwright_cache
+              with:
+                  path: ~/.cache/ms-playwright
+                  key: ${{ runner.os }}-playwright-${{ steps.playwright_data.outputs.version }}
+            - name: Install Playwright Browsers
+              if: steps.playwright_cache.outputs.cache-hit != 'true'
+              run: pnpm exec playwright install --with-deps
 
-      - name: Run checks and tests
-        run: pnpm test
+            #########################################################################
+            # BUILD & TEST
+            #########################################################################
 
-      - name: Audit production and development dependencies
-        run: pnpm security:audit
+            - name: Build packages
+              run: pnpm build
 
-      #########################################################################
-      # EXIT IF IS PULL REQUEST
-      #########################################################################
+            - name: Run checks and tests
+              run: pnpm test
 
-      - name: Exit here if is pull request
-        if: github.event_name == 'pull_request'
-        run: |
-          echo "Pull request detected, exiting..."
-          exit 0
+            - name: Run documentation E2E tests
+              run: pnpm e2e:docs
 
-      #########################################################################
-      # UPDATE VERSIONS
-      #########################################################################
+            - name: Audit production and development dependencies
+              run: pnpm security:audit
 
-      - name: Create Release Pull Request or Publish to npm
-        id: changesets
-        uses: changesets/action@v2
-        with:
-          pr-title: "chore(release): version packages 🦋"
-          version-script: pnpm dovenv pkg version --silent
-          publish-script: pnpm dovenv pkg publish --silent
-          commit-message: "chore(release): version packages 🦋 [skip ci]"
-          create-github-releases: false
-        env:
-          NPM_TOKEN: ${{ env.NPM_TOKEN }}
-          NPM_CONFIG_PROVENANCE: true
+            #########################################################################
+            # EXIT IF IS PULL REQUEST
+            #########################################################################
 
-      - name: Get updated versions if exists
-        id: updated
-        run: |
-          docs_version=$(echo '${{ steps.changesets.outputs.published-packages }}' | jq -r '.[] | select(.name == "@backan/docs") | .version')
-          core_version=$(echo '${{ steps.changesets.outputs.published-packages }}' | jq -r 'map(select(.name == "@backan/core" or .name == "@backan/builder" or .name == "@backan/server")) | .[0].version // empty' )
-          core_version_major=${core_version%%.*}
-          echo Set changesets outputs
-          echo '${{ toJSON(steps.changesets.outputs) }}'
-          echo Set updated versions
-          echo "CORE=$core_version CORE_MAJOR=$core_version_major DOCS=$docs_version"
-          echo "core_version=$core_version" >> $GITHUB_OUTPUT
-          echo "docs_version=$docs_version" >> $GITHUB_OUTPUT
-          echo "core_version_major=$core_version_major" >> $GITHUB_OUTPUT
+            - name: Exit here if is pull request
+              if: github.event_name == 'pull_request'
+              run: |
+                  echo "Pull request detected, exiting..."
+                  exit 0
 
-      - name: Add core version TAG to Github
-        if: steps.updated.outputs.core_version != ''
-        uses: richardsimko/update-tag@v3
-        with:
-          tag_name: ${{ steps.updated.outputs.core_version }}
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+            #########################################################################
+            # UPDATE VERSIONS
+            #########################################################################
 
-      #########################################################################
-      # UPDATE REPO INFO
-      #########################################################################
-      - name: Check for changes in package.json
-        run: |
-          git fetch origin main
-          git diff --name-only HEAD origin/main | grep 'package.json' || echo "No changes in package.json"
-        continue-on-error: true
-        id: check_package_json
-      - name: Update repo info
-        if: steps.check_package_json.outputs.stdout != 'No changes in package.json'
-        run: pnpm . gh info update
-        continue-on-error: true
+            - name: Create Release Pull Request or Publish to npm
+              id: changesets
+              uses: changesets/action@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
+              with:
+                  pr-title: 'chore(release): version packages 🦋'
+                  version-script: pnpm dovenv pkg version --silent
+                  publish-script: pnpm dovenv pkg publish --silent
+                  commit-message: 'chore(release): version packages 🦋 [skip ci]'
+                  create-github-releases: false
+              env:
+                  NPM_TOKEN: ${{ env.NPM_TOKEN }}
+                  NPM_CONFIG_PROVENANCE: true
 
-      #########################################################################
-      # CALL TO WORKFLOWS
-      #########################################################################
+            - name: Get updated versions if exists
+              id: updated
+              run: |
+                  docs_version=$(echo '${{ steps.changesets.outputs.published-packages }}' | jq -r '.[] | select(.name == "@backan/docs") | .version')
+                  core_version=$(echo '${{ steps.changesets.outputs.published-packages }}' | jq -r 'map(select(.name == "@backan/core" or .name == "@backan/builder" or .name == "@backan/server")) | .[0].version // empty' )
+                  core_version_major=${core_version%%.*}
+                  echo Set changesets outputs
+                  echo '${{ toJSON(steps.changesets.outputs) }}'
+                  echo Set updated versions
+                  echo "CORE=$core_version CORE_MAJOR=$core_version_major DOCS=$docs_version"
+                  echo "core_version=$core_version" >> $GITHUB_OUTPUT
+                  echo "docs_version=$docs_version" >> $GITHUB_OUTPUT
+                  echo "core_version_major=$core_version_major" >> $GITHUB_OUTPUT
 
-      - name: Call workflow for deploy Documentation
-        if: steps.updated.outputs.docs_version != ''
-        uses: benc-uk/workflow-dispatch@v1
-        with:
-          workflow: release-docs.yml
-        continue-on-error: true
+            - name: Add core version TAG to Github
+              if: steps.updated.outputs.core_version != ''
+              uses: richardsimko/update-tag@24fe62c216198eb57283429200e63a06f62afe5b # v3
+              with:
+                  tag_name: ${{ steps.updated.outputs.core_version }}
+              env:
+                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+            #########################################################################
+            # UPDATE REPO INFO
+            #########################################################################
+            - name: Check for changes in package.json
+              run: |
+                  git fetch origin main
+                  git diff --name-only HEAD origin/main | grep 'package.json' || echo "No changes in package.json"
+              continue-on-error: true
+              id: check_package_json
+            - name: Update repo info
+              if: steps.check_package_json.outputs.stdout != 'No changes in package.json'
+              run: pnpm . gh info update
+              continue-on-error: true
+
+            #########################################################################
+            # CALL TO WORKFLOWS
+            #########################################################################
+
+            - name: Call workflow for deploy Documentation
+              if: steps.updated.outputs.docs_version != ''
+              uses: benc-uk/workflow-dispatch@d004979be141727c7a17c28f603e2facc40d0855 # v1
+              with:
+                  workflow: release-docs.yml
+              continue-on-error: true
 
 ###############################################################################

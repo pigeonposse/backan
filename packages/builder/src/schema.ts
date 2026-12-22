@@ -3,8 +3,7 @@ import openapiTS, { astToString } from 'openapi-typescript'
 import { writeFile } from './utils'
 
 import type { BuilderSchemaParams } from './types'
-import type { App }                 from '@backan/core'
-import type { OpenAPI3 }            from 'openapi-typescript'
+import type { OpenAPI3 } from 'openapi-typescript'
 
 /**
  * Builds the OpenAPI schema and saves it to a file from the Backan app.
@@ -16,38 +15,26 @@ import type { OpenAPI3 }            from 'openapi-typescript'
  * @throws {Error} Throws an error if there is a problem during the file writing operation.
  * @see https://backan.pigeonposse.com/guide/builder/
  */
-export const buildSchema = async <Env extends object> ( {
-	app, output, dts = true,
-}: BuilderSchemaParams<Env> ) => {
-
+export const buildSchema = async <Env extends object>({
+	app,
+	output,
+	dts = true,
+}: BuilderSchemaParams<Env>) => {
 	try {
-
 		// json schema
-		const jsonOutput = output.endsWith( '.json' ) ? output : output + '.json'
-		const openApi    = app.getOpenApiObject()
-		await writeFile(
-			jsonOutput,
-			JSON.stringify( openApi, null, 2 ),
-		)
+		const jsonOutput = output.endsWith('.json') ? output : output + '.json'
+		const openApi = app.getOpenApiObject()
+		await writeFile(jsonOutput, JSON.stringify(openApi, null, 2))
 
-		if ( dts === false ) return
+		if (dts === false) return
 
 		// type schema
-		const dtsOutput = jsonOutput.replace( '.json', '.d.ts' )
-		const ast       = await openapiTS( openApi as OpenAPI3 )
-		const contents  = astToString( ast )
+		const dtsOutput = jsonOutput.replace('.json', '.d.ts')
+		const ast = await openapiTS(openApi as OpenAPI3)
+		const contents = astToString(ast)
 
-		await writeFile(
-			dtsOutput,
-			contents,
-		)
-
+		await writeFile(dtsOutput, contents)
+	} catch (e) {
+		throw new Error(`Schema build failed: ${e instanceof Error ? e.message : 'Unknown error'}`)
 	}
-	catch ( e ) {
-
-		throw new Error( `Schema build failed: ${e instanceof Error ? e.message :  'Unknown error'}` )
-
-	}
-
 }
-

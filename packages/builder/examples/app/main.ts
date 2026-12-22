@@ -4,11 +4,11 @@ import { route, id } from './route'
 
 import type { AppEnv } from './env'
 
-const app = new App<AppEnv>( {
-	version     : '1.0.0',
-	title       : 'BACKAN Example app',
-	description : 'API documentation for BACKAN Example',
-} )
-app.route( id, route )
+const app = new App<AppEnv>({
+	version: '1.0.0',
+	title: 'BACKAN Example app',
+	description: 'API documentation for BACKAN Example',
+})
+app.route(id, route)
 
 export { app }

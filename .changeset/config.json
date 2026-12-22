@@ -7,13 +7,8 @@
 		}
 	],
 	"commit": false,
-	"fixed": [
-		[
-			"*backan*"
-		]
-	],
-	"linked": [
-	],
+	"fixed": [["*backan*"]],
+	"linked": [],
 	"access": "restricted",
 	"baseBranch": "main",
 	"updateInternalDependencies": "patch",
@@ -21,6 +16,5 @@
 		"version": true,
 		"tag": true
 	},
-	"ignore": [
-	]
+	"ignore": []
 }

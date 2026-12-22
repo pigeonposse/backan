@@ -1,13 +1,21 @@
+import { createRequire } from 'node:module'
+import { readFileSync } from 'node:fs'
+
 import { buildSchema } from './schema'
-import {
-	exec,
-	getDirname,
-	joinPath,
-	removePathIfExist,
-} from './utils'
+import { execFile, getDirname, joinPath, removePathIfExist } from './utils'
 
 import type { BuilderMDParams } from './types'
-import type { App }             from '@backan/core'
+
+const getOpenApiToMDBin = () => {
+	const require = createRequire(import.meta.url)
+	const pkgPath = require.resolve('openapi-to-md/package.json')
+	const pkg = JSON.parse(readFileSync(pkgPath, 'utf8')) as {
+		bin?: string | Record<string, string>
+	}
+	const bin = typeof pkg.bin === 'string' ? pkg.bin : pkg.bin?.['openapi-to-md']
+	if (!bin) throw new Error('Could not resolve the openapi-to-md binary')
+	return joinPath(getDirname(pkgPath), bin)
+}
 
 /**
  * Builds a Markdown file from Backan app.
@@ -18,37 +26,22 @@ import type { App }             from '@backan/core'
  * @throws {Error} Throws an error if any of the operations fail, including schema generation, file execution, or file removal.
  * @see https://backan.pigeonposse.com/guide/builder/
  */
-export const buildMD = async <Env extends object>( {
-	app, output,
-}: BuilderMDParams<Env> ) => {
-
+export const buildMD = async <Env extends object>({ app, output }: BuilderMDParams<Env>) => {
 	try {
+		output = output.endsWith('.md') ? output : output + '.md'
+		const outputDir = getDirname(output)
+		const outputSchema = joinPath(outputDir, 'schema.json')
 
-		output             = output.endsWith( '.md' ) ? output : output + '.md'
-		const outputDir    = getDirname( output )
-		const outputSchema = joinPath( outputDir, 'schema.json' )
-
-		const binPath = joinPath(
-			new URL( '.', import.meta.url ).pathname,
-			'..',
-			'node_modules',
-			'.bin',
-			'openapi-to-md',
-		)
-
-		await buildSchema( {
+		await buildSchema({
 			app,
-			output : outputSchema,
-		} )
+			output: outputSchema,
+		})
 
-		await exec( `${binPath} ${outputSchema} ${output}` )
-		await removePathIfExist( outputSchema )
-
+		await execFile(process.execPath, [getOpenApiToMDBin(), outputSchema, output])
+		await removePathIfExist(outputSchema)
+	} catch (e) {
+		throw new Error(
+			`Markdown build failed: ${e instanceof Error ? e.message : 'Unknown error'}`,
+		)
 	}
-	catch ( e ) {
-
-		throw new Error( `Markdown build failed: ${e instanceof Error ? e.message : 'Unknown error'}` )
-
-	}
-
 }

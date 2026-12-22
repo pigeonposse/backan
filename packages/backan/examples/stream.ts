@@ -1,75 +1,55 @@
-
-import { App }  from 'backan'
+import { App } from 'backan'
 import { stream } from 'backan/utils'
 
-export const id    = 'loop'
-const route = new App(  )
-const {
-	validation: v, response,
-} = route
+export const id = 'loop'
+const route = new App()
+const { validation: v, response } = route
 route.add(
 	{
-		method    : 'post',
-		path      : '/',
-		request   : { body: { content: { 'application/json': { schema: v.object( { loop: v.number() } ) } } } },
-		responses : {
-			200 : response.responseStreamSuccess( v.string() ),
-			400 : response.responseJSONError400,
-			500 : response.responseJSONError500,
+		method: 'post',
+		path: '/',
+		request: {
+			body: { content: { 'application/json': { schema: v.object({ loop: v.number() }) } } },
 		},
-		tags : [ id ],
+		responses: {
+			200: response.responseStreamSuccess(v.string()),
+			400: response.responseJSONError400,
+			500: response.responseJSONError500,
+		},
+		tags: [id],
 	},
 	// @ts-ignore
-	async c => {
-
+	async (c) => {
 		try {
-
-			const json = c.req.valid( 'json' )
+			const json = c.req.valid('json')
 
 			return await stream(
 				c,
-				async stream => {
-
-					const write = async ( data: string, success = true ) => {
-
+				async (stream) => {
+					const write = async (data: string, success = true) => {
 						await stream.writeln(
-							JSON.stringify( {
+							JSON.stringify({
 								success,
 								data,
-							} ),
+							}),
 						)
-
 					}
 
-					stream.onAbort( async () =>
-						await write( 'aborted', false ),
-					)
+					stream.onAbort(async () => await write('aborted', false))
 
-					for ( let i = 0; i < json.loop; i++ ) {
-
-						await write( i.toString() )
-
+					for (let i = 0; i < json.loop; i++) {
+						await write(i.toString())
 					}
 
 					await stream.close()
-
 				},
-				async ( e, stream ) => {
-
-					await stream.writeln(
-						JSON.stringify( response.add400ErrorObject( e ) ),
-					)
-
+				async (e, stream) => {
+					await stream.writeln(JSON.stringify(response.add400ErrorObject(e)))
 				},
 			)
-
+		} catch (e) {
+			return response.add400Error(c, e)
 		}
-		catch ( e ) {
-
-			return response.add400Error( c, e )
-
-		}
-
 	},
 )
 

@@ -21,6 +21,10 @@
 
 > This package contains **_BACKAN_** Server library
 
+> [!TIP]
+> Full docs: <https://backan.pigeonposse.com/> · Development guide: [docs/guide/development](https://github.com/pigeonposse/backan/blob/main/docs/guide/development/index.md)
+
+
 <!-- PIGEONPOSSE START DOCS -->
 Build the `backan` server with zero config.
 

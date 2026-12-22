@@ -7,7 +7,8 @@ This page collects the security rules for contributors and the checklist for app
 - **Never commit secrets.** Use environment variables locally and GitHub Actions Secrets in CI (`.env` files are not committed; no npm tokens, Cloudflare credentials or personal tokens in code).
 - **Lockfile and release age.** `pnpm install --frozen-lockfile` in CI; `minimumReleaseAge: 1440` in `pnpm-workspace.yaml`; `~` dependency ranges; committed `pnpm-lock.yaml`.
 - **Audit gate.** `pnpm security:audit` runs in CI and in the security update workflow; `pnpm audit` must report no known vulnerabilities before merging dependency changes.
-- **Automated updates.** Dependabot (weekly, grouped), the daily `Automatic security updates` workflow and CodeQL are enabled in `.github/workflows/`.
+- **Automated updates.** Dependabot (weekly, grouped), the daily `Automatic security updates` workflow, Dependency Review on PRs, CodeQL and SBOM generation are enabled in `.github/workflows/`.
+- **Pinned actions.** GitHub Actions are pinned to full commit SHAs in workflows (with version comments) to reduce supply-chain risk.
 - **Least privilege in workflows.** Workflows declare explicit `permissions`; `dependabot-auto-merge.yml` uses `pull_request_target` only to inspect Dependabot metadata and never checks out or executes PR code.
 - **Publishing provenance.** npm publishing uses `NPM_CONFIG_PROVENANCE: true` in the release workflow.
 - **Review docs code samples.** `twoslash` snippets are executed during docs build type-checking; never put real credentials in examples.
@@ -16,7 +17,12 @@ This page collects the security rules for contributors and the checklist for app
 
 Backan is intentionally small: it gives you route definitions, validation and helpful middleware, but production hardening is the application's responsibility.
 
-### Disable or protect documentation in production
+### Secure defaults in `App`
+
+- `secureHeaders` is enabled by default (set `secureHeaders: false` only if you need full control of headers).
+- `/docs` and `/docs.json` are disabled by default when `NODE_ENV=production`, unless `docs.active` is explicitly `true`.
+- `errorDetails` is disabled by default in production: `500` responses do not include stack traces or raw errors; errors are still logged through `app.logger`.
+- `RESPONSE_MESSAGES` and `ERROR_ID` are per-app copies, so overriding messages in one app or child app does not leak to another.
 
 ```ts
 const app = new App( {
@@ -25,6 +31,7 @@ const app = new App( {
 	description : 'Production API',
 	docs        : { active: false },
 	health      : { active: false },
+	errorDetails: false,
 } )
 ```
 
@@ -59,7 +66,7 @@ app.use( '*', secureHeaders() )
 - `cors({ origin: [ 'https://app.example.com' ], allowMethods: [ 'GET', 'POST' ] })` — avoid `origin: '*'` with credentials.
 - `csrf()` — CSRF protection for cookie-based flows.
 - `jwt()` / `jwk()` — verify bearer tokens (prefer a JWKS endpoint over a static secret when possible).
-- `ipRestriction(...)` or `app.setIpRestriction(...)` — restrict admin/internal endpoints.
+- `ipRestriction(...)` or `app.setIpRestriction(...)` — restrict admin/internal endpoints. In Hono 5, connection info helpers come from adapter packages (`@hono/node-server/conninfo`, `@hono/bun`, etc.); install the adapter for your runtime.
 - `compress()` / `cache(...)` / `etag()` — performance helpers; configure cache carefully for authenticated responses.
 
 ### Authentication and authorization
@@ -72,7 +79,7 @@ Use `route.validation` (Zod via `@hono/zod-openapi`) for params, query, headers,
 
 ### Error handling
 
-Use `app.response.add400Error(c, e)` and `app.response.add500Error(c, e)` inside handlers. The default 500 helper includes error details in development-friendly form; in production, audit or replace `app.logger` and error formatting if responses may expose stack traces or internal data to untrusted clients.
+Use `app.response.add400Error(c, e)` and `app.response.add500Error(c, e)` inside handlers. `errorDetails` defaults to `false` in production and `true` elsewhere. Override `app.logger` to integrate structured logging; logs always receive the original error while HTTP responses are sanitized.
 
 ### TLS, proxies and rate limiting
 

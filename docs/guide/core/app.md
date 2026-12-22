@@ -40,11 +40,15 @@ type AppParameters = {
 	trailingSlash? : 'trim' | 'append' | false
 	/** X-Powered-By value. Default: 'backan'; false disables the header. */
 	poweredBy?     : string | false
+	/** Enable Hono secureHeaders middleware. Default: true. */
+	secureHeaders? : boolean
+	/** Include internal error details in 500 responses. Default: false in production, true otherwise. */
+	errorDetails?  : boolean
 	/** Swagger UI and OpenAPI JSON configuration. */
 	docs?          : {
 		/** Path of Swagger UI. Default: '/docs'. */
 		path?   : string
-		/** Register docs routes. Default: true. */
+		/** Register docs routes. Default: true outside production, false in production. */
 		active? : boolean
 	}
 	/** Health check endpoint configuration. */
@@ -110,6 +114,8 @@ const app = new App( {
 
 ### Disable docs in production
 
+`docs` is disabled by default when `NODE_ENV=production`. You can also disable it explicitly:
+
 ```ts
 const app = new App( {
 	version     : process.env.npm_package_version || '1.0.0',
@@ -119,6 +125,8 @@ const app = new App( {
 	health      : { active: true, path: '/internal/health' },
 } )
 ```
+
+`secureHeaders` is enabled by default and 500 responses hide internal error details when `NODE_ENV=production` (or when `errorDetails: false` is passed).
 
 ### Middleware, hooks and IP restriction
 

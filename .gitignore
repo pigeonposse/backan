@@ -65,3 +65,8 @@ packages/**/build
 **/__cache__
 **/*.timestamp-*
 
+
+# Generated example/site artifacts
+docs/dev-dist/
+packages/builder/examples/schema/openapi.json
+packages/builder/examples/schema/openapi.d.ts

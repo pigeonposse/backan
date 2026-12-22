@@ -48,13 +48,16 @@ pnpm install --frozen-lockfile
 | Command | What it does |
 | --- | --- |
 | `pnpm build` | Builds every package sequentially (`core` → `backan` → `server`/`builder`/`client` → `create` → docs). |
+| `pnpm format` / `pnpm format:check` | Format / verify formatting with Prettier. |
+| `pnpm lint` / `pnpm lint:fix` | Lint / auto-fix with oxlint. |
 | `pnpm test` | Runs workspace checks (`dovenv check`, `dovenv transform`) and package unit tests. |
 | `pnpm security:audit` | Runs `pnpm audit --audit-level=moderate`. |
-| `pnpm verify` | Runs `test`, `build` and `security:audit` in sequence. |
+| `pnpm verify` | Runs `format:check`, `lint`, `build`, `test` and `security:audit` in sequence. |
 | `pnpm . <cmd>` | Shortcut for `pnpm dovenv <cmd>`. |
 | `pnpm dovenv <cmd>` | Runs any dovenv command from the workspace configuration. |
 | `pnpm --filter @backan/core build` | Builds a single package. |
 | `pnpm --filter @backan/docs dev` | Starts the VitePress development server. |
+| `pnpm e2e:docs` | Runs the Playwright smoke test against the built docs. |
 | `pnpm changeset` | Creates a changeset for the next release. |
 
 > [!TIP]

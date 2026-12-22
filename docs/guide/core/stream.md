@@ -4,79 +4,69 @@
 
 ## Usage
 
-```ts twoslash
-
-import { App }  from 'backan'
+```ts
+import { App } from 'backan'
 import { stream } from 'backan/utils'
 
-const route = new App( )
+const app = new App()
 
-route.add(
- {
-  method    : 'post',
-  path      : '/',
-  request   : { body: { content: { 'application/json': { schema: route.validation.object( { loop: route.validation.number() } ) } } } },
-  responses : {
-   200 : route.response.responseStreamSuccess( route.validation.string() ),
-   400 : route.response.responseJSONError400,
-   500 : route.response.responseJSONError500,
-  },
-  tags : [ 'loop' ],
- },
- // @ts-ignore
- async c => {
+app.add(
+	{
+		method: 'post',
+		path: '/stream',
+		request: {
+			body: {
+				content: {
+					'application/json': {
+						schema: app.validation.object({ loop: app.validation.number() }),
+					},
+				},
+			},
+		},
+		responses: {
+			200: app.response.responseStreamSuccess(app.validation.string()),
+			400: app.response.responseJSONError400,
+			500: app.response.responseJSONError500,
+		},
+		tags: ['loop'],
+	},
+	async (c) => {
 
-  try {
+		try {
+			const { loop } = c.req.valid('json')
+			return await stream(
+				c,
+				async (s) => {
 
-   const json = c.req.valid( 'json' )
+					const write = async (data: string, success = true) => {
 
-   return await stream(
-    c,
-    async stream => {
+						await s.writeln(JSON.stringify({ success, data }))
 
-     const write = async ( data: string, success = true ) => {
+					}
 
-      await stream.writeln(
-       JSON.stringify( {
-        success,
-        data,
-       } ),
-      )
+					s.onAbort(async () => await write('aborted', false))
 
-     }
+					for (let i = 0; i < loop; i++) {
+						await write(String(i))
+					}
 
-     stream.onAbort( async () =>
-      await write( 'aborted', false ),
-     )
+					await s.close()
 
-     for ( let i = 0; i < json.loop; i++ ) {
+				},
+				async (e, s) => {
 
-      await write( i.toString() )
+					await s.writeln(JSON.stringify(app.response.add400ErrorObject(e)))
 
-     }
+				},
+			)
+		} catch (e) {
+			return app.response.add400Error(c, e)
+		}
 
-     await stream.close()
-
-    },
-    async ( e, stream ) => {
-
-     await stream.writeln(
-      JSON.stringify( route.response.add400ErrorObject( e ) ),
-     )
-
-    },
-   )
-
-  }
-  catch ( e ) {
-
-   return route.response.add400Error( c, e )
-
-  }
-
- },
+	},
 )
 
-export default route
-
+export default app
 ```
+
+See [Streaming and SSE](./streaming.md) for `streamText`, `streamSSE` and operational tips.

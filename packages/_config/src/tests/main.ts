@@ -2,109 +2,60 @@
  * Tests.
  * @description File for set test functions.
  */
-export {
-	describe,
-	it,
-	expect,
-} from 'vitest'
+export { describe, it, expect } from 'vitest'
 import * as utils from '@dovenv/core/utils'
-import {
-	describe,
-	it,
-	expect,
-	vi,
-} from 'vitest'
+import { describe, it, expect } from 'vitest'
 
 import type { ExpectStatic } from 'vitest'
 
 export type TestSectionFunctsParams = {
-	addTest        : ( testOptions: {
-		title : string
-		fn    : ( args: { expect: ExpectStatic } ) => Promise<void>
-	} ) => Promise<void>
-	addBooleanTest : ( testOptions: {
-		title    : string
-		expected : boolean
-		fn       : ( ) => Promise<boolean>
-	} ) => Promise<void>
+	addTest: (testOptions: {
+		title: string
+		fn: (args: { expect: ExpectStatic }) => Promise<void>
+	}) => Promise<void>
+	addBooleanTest: (testOptions: {
+		title: string
+		expected: boolean
+		fn: () => Promise<boolean>
+	}) => Promise<void>
 }
 export type TestSectionParams = {
-	title : string
-	fn    : ( args: TestSectionFunctsParams ) => Promise<void>
+	title: string
+	fn: (args: TestSectionFunctsParams) => Promise<void>
 }
 export type TestParams = {
-	section : ( args: TestSectionParams ) => Promise<void>
-	utils   : typeof utils
+	section: (args: TestSectionParams) => Promise<void>
+	utils: typeof utils
 }
-export const test = ( fn: ( args: TestParams ) => Promise<void> ) => {
-
-	const section = async ( {
-		title, fn,
-	}: TestSectionParams ) => {
-
-		describe( title, () => {
-
-			const addTest: TestSectionFunctsParams['addTest'] = async ( {
-				title, fn,
-			} ) => {
-
-				it( title, async () => {
-
-					await fn( { expect } )
-
-				} )
-
+export const test = (fn: (args: TestParams) => Promise<void>) => {
+	const section = async ({ title, fn }: TestSectionParams) => {
+		describe(title, () => {
+			const addTest: TestSectionFunctsParams['addTest'] = async ({ title, fn }) => {
+				it(title, async () => {
+					await fn({ expect })
+				})
 			}
 
-			const addBooleanTest: TestSectionFunctsParams['addBooleanTest'] = async ( {
-				title, fn, expected,
-			} ) => {
-
-				it( title, async () => {
-
-					const vifn = vi.fn( async () => {
-
-						return new Promise<boolean>( async ( resolve, reject ) => {
-
-							try {
-
-								const res = await fn()
-
-								if ( !res && expected ) reject( false )
-								if ( !res && !expected ) resolve( false )
-								else resolve( true )
-
-							}
-							catch ( _e ) {
-
-								reject( false )
-
-							}
-
-						} )
-
-					} )
-
-					const res = await vifn()
-					expect( res ).toBe( expected )
-
-				} )
-
+			const addBooleanTest: TestSectionFunctsParams['addBooleanTest'] = async ({
+				title,
+				fn,
+				expected,
+			}) => {
+				it(title, async () => {
+					const res = await fn()
+					expect(res).toBe(expected)
+				})
 			}
 
-			fn( {
+			fn({
 				addTest,
 				addBooleanTest,
-			} )
-
-		} )
-
+			})
+		})
 	}
 
-	fn( {
+	fn({
 		section,
 		utils,
-	} )
-
+	})
 }
-

@@ -1,7 +1,7 @@
 import { buildMD } from '../../src/md'
-import { app }     from '../app/main'
+import { app } from '../app/main'
 
-buildMD( {
-	app    : app,
-	output : 'openapi.md',
-} )
+buildMD({
+	app: app,
+	output: 'openapi.md',
+})

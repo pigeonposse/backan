@@ -13,10 +13,12 @@ Thanks for your interest in improving Backan! This repository is a pnpm monorepo
 ```bash
 pnpm install --frozen-lockfile
 pnpm --filter @backan/core build   # iterate on a package
+pnpm format                        # Prettier write
+pnpm lint                          # oxlint .
 pnpm build                         # build everything, including dovenv docs
-pnpm test                          # workspace checks + package tests
+pnpm test                          # workspace checks + real unit tests
 pnpm security:audit                # pnpm audit --audit-level=moderate
-pnpm verify                        # test + build + audit
+pnpm verify                        # format:check + lint + build + test + audit
 ```
 
 Useful dovenv commands:
@@ -26,7 +28,7 @@ pnpm . check --silent
 pnpm . docs dev
 pnpm . docs build
 pnpm . pkg show-version
-pnpm . lint staged --silent
+pnpm . lint publint --silent
 ```
 
 See the full [development documentation](docs/guide/development/index.md), the [dovenv guide](docs/guide/development/dovenv.md) and the [testing guide](docs/guide/development/testing.md).
@@ -59,6 +61,7 @@ Documentation source lives in `docs/`. Add new pages under `docs/guide/<section>
 Before opening a PR:
 
 - [ ] `pnpm verify` passes.
+- [ ] `pnpm e2e:docs` passes after building docs.
 - [ ] `pnpm build` builds the docs (including `twoslash` samples).
 - [ ] A changeset describes the change.
 - [ ] Documentation (root README, `docs/`, package READMEs) is updated when behavior or APIs change.

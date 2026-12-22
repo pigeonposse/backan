@@ -1,8 +1,4 @@
 {
 	"extends": "../../node_modules/@backan/config/tsconfig.json",
-	"include": [
-		"src",
-		"../../package.json",
-		"./package.json"
-	]
+	"include": ["src", "../../package.json", "./package.json"]
 }

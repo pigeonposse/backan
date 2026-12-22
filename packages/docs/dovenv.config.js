@@ -1,186 +1,190 @@
 import { defineConfig } from '@dovenv/core'
-import ppTheme          from '@dovenv/theme-pigeonposse'
+import ppTheme from '@dovenv/theme-pigeonposse'
 
 import corePlugin from '../../.dovenv/core.js'
 
 const sidebar = [
 	{
-		text  : 'Introduction',
-		items : [
+		text: 'Introduction',
+		items: [
 			{
-				text : 'What is BACKAN?',
-				link : '/guide/',
+				text: 'What is BACKAN?',
+				link: '/guide/',
 			},
 		],
 	},
 	{
-		text  : 'Reference',
-		items : [
+		text: 'Reference',
+		items: [
 			{
-				text      : '📚 Library',
-				collapsed : false,
-				items     : [
+				text: '📚 Library',
+				collapsed: false,
+				items: [
 					{
-						text : '🏁 Get started',
-						link : '/guide/core/',
+						text: '🏁 Get started',
+						link: '/guide/core/',
 					},
 					{
-						text : 'App',
-						link : '/guide/core/app',
+						text: 'App',
+						link: '/guide/core/app',
 					},
 					{
-						text : 'Route',
-						link : '/guide/core/route',
+						text: 'Route',
+						link: '/guide/core/route',
 					},
 					{
-						text : 'Validation',
-						link : '/guide/core/validation',
+						text: 'Validation',
+						link: '/guide/core/validation',
 					},
 					{
-						text : 'Responses and errors',
-						link : '/guide/core/errors',
+						text: 'Responses and errors',
+						link: '/guide/core/errors',
 					},
 					{
-						text      : 'Endpoints',
-						collapsed : true,
-						items     : [
+						text: 'Endpoints',
+						collapsed: true,
+						items: [
 							{
-								text : 'GET',
-								link : '/guide/core/get',
+								text: 'GET',
+								link: '/guide/core/get',
 							},
 							{
-								text : 'POST',
-								link : '/guide/core/post',
+								text: 'POST',
+								link: '/guide/core/post',
 							},
 							{
-								text : 'STREAM',
-								link : '/guide/core/stream',
+								text: 'STREAM',
+								link: '/guide/core/stream',
 							},
 							{
-								text : 'PUT',
-								link : '/guide/core/put',
+								text: 'PUT',
+								link: '/guide/core/put',
 							},
 							{
-								text : 'DELETE',
-								link : '/guide/core/delete',
+								text: 'DELETE',
+								link: '/guide/core/delete',
 							},
 							{
-								text : 'PATCH',
-								link : '/guide/core/patch',
+								text: 'PATCH',
+								link: '/guide/core/patch',
 							},
 						],
 					},
 					{
-						text : 'Middleware',
-						link : '/guide/core/middleware',
+						text: 'Middleware',
+						link: '/guide/core/middleware',
 					},
 					{
-						text : 'Utils',
-						link : '/guide/core/utils',
+						text: 'Utils',
+						link: '/guide/core/utils',
 					},
 				],
 			},
 			{
-				text : '🎉 Create (setup)',
+				text: '🎉 Create (setup)',
 
-				link : '/guide/create/',
+				link: '/guide/create/',
 			},
 			{
-				text : '🗄️ Server',
-				link : '/guide/server/',
+				text: '🗄️ Server',
+				link: '/guide/server/',
 			},
 			{
-				text : '🌐 Client',
-				link : '/guide/client/',
+				text: '🌐 Client',
+				link: '/guide/client/',
 			},
 			{
-				text : '📦 Builder',
-				link : '/guide/builder/',
+				text: '📦 Builder',
+				link: '/guide/builder/',
 			},
 		],
 	},
 	{
-		text  : 'Development',
-		items : [
+		text: 'Development',
+		items: [
 			{
-				text : 'Overview',
-				link : '/guide/development/',
+				text: 'Overview',
+				link: '/guide/development/',
 			},
 			{
-				text : 'dovenv',
-				link : '/guide/development/dovenv',
+				text: 'dovenv',
+				link: '/guide/development/dovenv',
 			},
 			{
-				text : 'Packages',
-				link : '/guide/development/packages',
+				text: 'Packages',
+				link: '/guide/development/packages',
 			},
 			{
-				text : 'Testing',
-				link : '/guide/development/testing',
+				text: 'Testing',
+				link: '/guide/development/testing',
 			},
 			{
-				text : 'Dependencies and updates',
-				link : '/guide/development/dependencies',
+				text: 'Dependencies and updates',
+				link: '/guide/development/dependencies',
 			},
 			{
-				text : 'Security',
-				link : '/guide/development/security',
+				text: 'Security',
+				link: '/guide/development/security',
 			},
 			{
-				text : 'Releases',
-				link : '/guide/development/releases',
+				text: 'Releases',
+				link: '/guide/development/releases',
 			},
 			{
-				text : 'Troubleshooting',
-				link : '/guide/development/troubleshooting',
+				text: 'Troubleshooting',
+				link: '/guide/development/troubleshooting',
 			},
 		],
 	},
 ]
 
 export default defineConfig(
-	ppTheme( {
-		core : corePlugin,
-		docs : async () => ( {
-			input   : '../../docs',
-			output  : 'build',
-			sidebar : {
-				'/guide/'       : sidebar,
-				'/todo/'        : sidebar,
-				'/contributors' : sidebar,
+	ppTheme({
+		core: corePlugin,
+		docs: async () => ({
+			input: '../../docs',
+			output: 'build',
+			sidebar: {
+				'/guide/': sidebar,
+				'/todo/': sidebar,
+				'/contributors': sidebar,
 			},
-			css : `
+			css: `
 			:root {
 				--vp-c-brand-1: var(--pp-brand-3) !important;
 			}
 			`,
-			autoSidebar : {
-				intro     : false,
-				reference : false,
+			autoSidebar: {
+				intro: false,
+				reference: false,
 			},
-			pwa : { manifest : { icons : [
-				{
-					src   : 'pwa-64x64.png',
-					sizes : '64x64',
-					type  : 'image/png',
+			pwa: {
+				manifest: {
+					icons: [
+						{
+							src: 'pwa-64x64.png',
+							sizes: '64x64',
+							type: 'image/png',
+						},
+						{
+							src: 'pwa-192x192.png',
+							sizes: '192x192',
+							type: 'image/png',
+						},
+						{
+							src: 'pwa-512x512.png',
+							sizes: '512x512',
+							type: 'image/png',
+						},
+						{
+							src: 'maskable-icon-512x512.png',
+							sizes: '512x512',
+							type: 'image/png',
+							purpose: 'maskable',
+						},
+					],
 				},
-				{
-					src   : 'pwa-192x192.png',
-					sizes : '192x192',
-					type  : 'image/png',
-				},
-				{
-					src   : 'pwa-512x512.png',
-					sizes : '512x512',
-					type  : 'image/png',
-				},
-				{
-					src     : 'maskable-icon-512x512.png',
-					sizes   : '512x512',
-					type    : 'image/png',
-					purpose : 'maskable',
-				},
-			] } },
-		} ),
-	} ),
+			},
+		}),
+	}),
 )

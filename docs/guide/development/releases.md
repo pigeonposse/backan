@@ -1,6 +1,6 @@
 # Releases and versioning
 
-Backan uses **[Changesets](https://github.com/changesets/changesets)** with a fixed group for all `*backan*` packages. All published packages and the docs package share the same version (for example `0.2.9`), and internal dependency bumps are updated automatically.
+Backan uses **[Changesets](https://github.com/changesets/changesets)** with a fixed group for all `*backan*` packages. All published packages and the docs package share the same version (for example `0.2.x`), and internal dependency bumps are updated automatically.
 
 ## Creating a changeset
 
@@ -77,9 +77,18 @@ ci(all): update workflows
 
 The commit-msg hook (`dovenv lint commitlint`) validates messages. The pre-commit hook runs workspace checks and staged linting.
 
+## Additional workflows
+
+- `changeset-check.yml` verifies PRs touching `packages/` include a changeset.
+- `dependency-review.yml` evaluates dependency changes on PRs.
+- `sbom.yml` publishes a CycloneDX SBOM artifact on pushes to `main`.
+- `security-updates.yml` runs daily audit/patch updates and opens a PR with an automatic patch changeset.
+- `dependabot-auto-merge.yml` auto-merges patch/minor Dependabot PRs once required checks pass.
+
 ## Publishing checklist
 
-- [ ] `pnpm verify` passes locally.
+- [ ] `pnpm verify` passes locally (format:check, lint, build, test, audit).
+- [ ] `pnpm e2e:docs` passes after building docs.
 - [ ] Changeset exists for every user-visible change or dependency update.
 - [ ] `pnpm audit` is clean and docs build passes.
 - [ ] After merging the Changesets release PR, run the release workflow from `main` (or let it run on dispatch).

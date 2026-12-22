@@ -1,69 +1,69 @@
 version: 2
 
 updates:
-  - package-ecosystem: npm
-    directory: /
-    target-branch: main
-    schedule:
-      interval: weekly
-      day: monday
-      time: '06:00'
-      timezone: Europe/Madrid
-    open-pull-requests-limit: 5
-    versioning-strategy: increase
-    commit-message:
-      prefix: 'chore(deps)'
-      include: scope
-    groups:
-      dovenv:
-        patterns:
-          - '@dovenv/*'
-      hono:
-        patterns:
-          - 'hono'
-          - '@hono/*'
-      testing:
-        patterns:
-          - '@playwright/test'
-          - 'vitest'
-      tooling:
-        patterns:
-          - 'vite'
-          - 'vite-plugin-dts'
-          - 'typescript'
-          - 'tsx'
-          - 'rimraf'
-          - 'tslib'
-          - 'unbuild'
-          - '@types/node'
-          - '@microsoft/api-extractor'
-      changesets:
-        patterns:
-          - '@changesets/*'
-    ignore:
-      - dependency-name: typescript
-        update-types: ['version-update:semver-major']
-      - dependency-name: vite
-        update-types: ['version-update:semver-major']
-      - dependency-name: hono
-        update-types: ['version-update:semver-major']
-      - dependency-name: '@hono/zod-openapi'
-        update-types: ['version-update:semver-major']
-      - dependency-name: vitest
-        update-types: ['version-update:semver-major']
+    - package-ecosystem: npm
+      directory: /
+      target-branch: main
+      schedule:
+          interval: weekly
+          day: monday
+          time: '06:00'
+          timezone: Europe/Madrid
+      open-pull-requests-limit: 5
+      versioning-strategy: increase
+      commit-message:
+          prefix: 'chore(deps)'
+          include: scope
+      groups:
+          dovenv:
+              patterns:
+                  - '@dovenv/*'
+          hono:
+              patterns:
+                  - 'hono'
+                  - '@hono/*'
+          testing:
+              patterns:
+                  - '@playwright/test'
+                  - 'vitest'
+          tooling:
+              patterns:
+                  - 'vite'
+                  - 'vite-plugin-dts'
+                  - 'typescript'
+                  - 'tsx'
+                  - 'rimraf'
+                  - 'tslib'
+                  - 'unbuild'
+                  - '@types/node'
+                  - '@microsoft/api-extractor'
+          changesets:
+              patterns:
+                  - '@changesets/*'
+      ignore:
+          - dependency-name: typescript
+            update-types: ['version-update:semver-major']
+          - dependency-name: vite
+            update-types: ['version-update:semver-major']
+          - dependency-name: hono
+            update-types: ['version-update:semver-major']
+          - dependency-name: '@hono/zod-openapi'
+            update-types: ['version-update:semver-major']
+          - dependency-name: vitest
+            update-types: ['version-update:semver-major']
 
-  - package-ecosystem: github-actions
-    directory: /
-    target-branch: main
-    schedule:
-      interval: weekly
-      day: monday
-      time: '06:00'
-      timezone: Europe/Madrid
-    open-pull-requests-limit: 5
-    commit-message:
-      prefix: 'chore(ci)'
-    groups:
-      actions:
-        patterns:
-          - '*'
+    - package-ecosystem: github-actions
+      directory: /
+      target-branch: main
+      schedule:
+          interval: weekly
+          day: monday
+          time: '06:00'
+          timezone: Europe/Madrid
+      open-pull-requests-limit: 5
+      commit-message:
+          prefix: 'chore(ci)'
+      groups:
+          actions:
+              patterns:
+                  - '*'

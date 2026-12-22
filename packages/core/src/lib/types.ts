@@ -1,39 +1,61 @@
-/* eslint-disable @stylistic/object-curly-newline */
-
-import type {
-	cors as corsFunction,
-	cache,
-} from './app-utils'
+import type { Context } from 'hono'
+import type { StatusCode } from 'hono/utils/http-status'
 import type { HealthRouteOptions } from './health/types'
-import type { AppSuper }           from './super'
+import type { AppSuper } from './super'
 
 /**
  * Parameters for configuring the App.
  */
+export type CORSOptions = {
+	origin?:
+		| string
+		| string[]
+		| ((
+				origin: string,
+				c: Context,
+		  ) => Promise<string | undefined | null> | string | undefined | null)
+	allowMethods?: string[] | ((origin: string, c: Context) => Promise<string[]> | string[])
+	allowHeaders?: string[]
+	maxAge?: number
+	credentials?: boolean
+	exposeHeaders?: string[]
+}
+
+export type CacheOptions = {
+	cacheName: string | ((c: Context) => Promise<string> | string)
+	wait?: boolean
+	cacheControl?: string
+	vary?: string | string[]
+	keyGenerator?: (c: Context) => Promise<string> | string
+	maxQueryBodySize?: number
+	cacheableStatusCodes?: StatusCode[]
+	onCacheNotAvailable?: ((reason: string) => void) | false
+}
+
 export type AppParameters = {
 	/** The version of the application. */
-	version : string
+	version: string
 
 	/** The title of the application. */
-	title : string
+	title: string
 
 	/** A brief description of the application. */
-	description : string
+	description: string
 
 	/** Contact information for the application. */
 	contact?: {
 		/** The URL for contact information. */
-		url? : string
+		url?: string
 
 		/** The email address for contact. */
-		mail? : string
+		mail?: string
 	}
 
 	/**
 	 * Whether to format JSON responses prettily. If is a string, it will be used as a query parameter for pretty printing.
 	 * @default true
 	 */
-	jsonPretty? : boolean | string
+	jsonPretty?: boolean | string
 
 	/**
 	 * CORS (Cross-Origin Resource Sharing) configuration.
@@ -46,7 +68,7 @@ export type AppParameters = {
 	 *   allowMethods : [ 'GET'],
 	 * }
 	 */
-	cors?          : Parameters<typeof corsFunction>[0]
+	cors?: CORSOptions
 	/**
 	 * Cache Opts.
 	 * @see {@link https://hono.dev/docs/middleware/builtin/cache}
@@ -57,7 +79,7 @@ export type AppParameters = {
 	 *   }
 	 * ```
 	 */
-	cache?         : Parameters<typeof cache>[0]
+	cache?: CacheOptions
 	/**
 	 * Controls the behavior of the trailing slash in a URL.
 	 *
@@ -66,42 +88,53 @@ export type AppParameters = {
 	 * - `false`     → Leaves the URL unchanged.
 	 * @default false
 	 */
-	trailingSlash? : 'trim' | 'append' | false
+	trailingSlash?: 'trim' | 'append' | false
 	/**
 	 * The value for X-Powered-By header.
 	 * @default backan
 	 */
-	poweredBy?     : string | false
+	poweredBy?: string | false
+	/**
+	 * Enable Hono secure headers middleware by default.
+	 * @default true
+	 */
+	secureHeaders?: boolean
+	/**
+	 * Include internal error details (stack traces, objects) in 500 responses.
+	 * Defaults to `false` when `NODE_ENV=production`, `true` otherwise.
+	 * @default !isProduction
+	 */
+	errorDetails?: boolean
 	/** Documentation configuration. */
 	docs?: {
 		/**
 		 * The path where documentation is served.
 		 * @default '/docs'
 		 */
-		path? : string
+		path?: string
 
 		/**
 		 * Whether the documentation is active.
-		 * @default true
+		 * @default true outside production, false in production
 		 */
-		active? : boolean
+		active?: boolean
 	}
 
 	/** Health check route configuration. */
 	health?: {
 		/** The path where the health check route is served. */
-		path? : string
+		path?: string
 
 		/** Whether the health check route is active. */
-		active? : boolean
+		active?: boolean
 
 		/** Additional options for the health route. */
-		opts? : HealthRouteOptions
+		opts?: HealthRouteOptions
 	}
 	/** Add hooks */
 	hook?: {
 		/** Hook before all */
-		beforeAll? : <E extends object>( app:AppSuper<E>['app'] ) => void
+		beforeAll?: <E extends object>(app: AppSuper<E>['app']) => void
 	}
 }
 
@@ -110,7 +143,7 @@ export type RouteParams<Path extends string> = {
 	 * The path of the route.
 	 * @example 'users'
 	 */
-	path : Path
+	path: Path
 	// /**
 	//  * Optional custom messages.
 	//  */

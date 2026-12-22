@@ -1,5 +1,13 @@
 # backan
 
+## 0.2.10
+
+### Patch Changes
+
+- feat(all): migrate to oxlint/Prettier, add real tests, harden App defaults, migrate to Hono 5, document deployment/auth/uploads/streaming and improve CI/security automation.
+- Updated dependencies []:
+  - @backan/core@0.2.10
+
 ## 0.2.9
 
 ### Patch Changes

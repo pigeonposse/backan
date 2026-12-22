@@ -114,7 +114,8 @@ app.use( '/secure/*', jwt( { secret: process.env.JWT_SECRET! } ) )
 
 ### 🧠 Hono adapter helpers
 
-- `env`, `getRuntimeKey`, `getConnInfo( type )` — runtime-specific helpers for `bun`, `deno`, `cf-workers` and `vercel`.
+- `env`, `getRuntimeKey` — runtime helpers re-exported from Hono.
+- `getConnInfo( type )` — dynamically loads `getConnInfo` from the Hono 5 runtime adapter package for `node`, `bun`, `deno`, `cf-workers` or `vercel`. Install the matching adapter (`@hono/node-server`, `@hono/bun`, `@hono/deno`, `@hono/cloudflare-workers`, `@hono/vercel`); returns `undefined` when it is not installed.
 - `createClient` (from `@backan/core/client` or `backan/client`) — typed Hono RPC client (`hc`).
 
 ### 🌊 Streaming

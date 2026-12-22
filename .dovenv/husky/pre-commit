@@ -4,11 +4,12 @@
 # @description runs before creating the COMMIT message
 # @see https://typicode.github.io/husky/
 # @see https://git-scm.com/docs/git-commit#_hooks
-# @see https://www.npmjs.com/package/lint-staged
 ###############################################################################
 
 echo '🚀 Precommit'
 echo
 pnpm test:check-ws
 echo
-pnpm --silent . lint staged --silent
+pnpm lint
+echo
+pnpm format:check

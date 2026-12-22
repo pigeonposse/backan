@@ -1,8 +1,4 @@
-import {
-	stream,
-	streamText,
-	streamSSE,
-} from 'hono/streaming'
+import { stream, streamText, streamSSE } from 'hono/streaming'
 
 import * as utils from './hook'
 

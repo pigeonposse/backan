@@ -32,11 +32,5 @@
 		"removeComments": true,
 		"allowSyntheticDefaultImports": true
 	},
-	"include": [
-		"./src/*.vue",
-		"./node_modules/*.json",
-		"../../package.json",
-		"../../.dev"
-	]
+	"include": ["./src/*.vue", "./node_modules/*.json", "../../package.json", "../../.dev"]
 }
-

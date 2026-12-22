@@ -40,7 +40,7 @@ Main exports from `@backan/core`:
 
 Subpath exports:
 
-- `@backan/core/utils`: Zod validation helpers (`validate`, `createLiteralObjectValues`), response helpers (`responseJSONSuccess`, `schemaError400/404/500`, ...), Hono middleware (`cors`, `secureHeaders`, `csrf`, `jwt`, `jwk`, `bodyLimit`, `timeout`, `ipRestriction`, `cache`, `compress`, `prettyJSON`, `etag`, `logger`, `languageDetector`, `methodOverride`, `proxy`, ...), streaming helpers (`stream`, `streamText`, `streamSSE`) and `getConnInfo`.
+- `@backan/core/utils`: Zod validation helpers (`validate`, `createLiteralObjectValues`), response helpers (`responseJSONSuccess`, `schemaError400/404/500`, `addSuccessResponse`, `add400Error`, ...), Hono middleware (`cors`, `secureHeaders`, `csrf`, `jwt`, `jwk`, `bodyLimit`, `timeout`, `ipRestriction`, `cache`, `compress`, `prettyJSON`, `etag`, `logger`, `languageDetector`, `methodOverride`, `proxy`, ...), streaming helpers (`stream`, `streamText`, `streamSSE`) and `getConnInfo` (loads Hono 5 adapter packages dynamically).
 - `@backan/core/client`: `createClient` from `hono/client` plus its types.
 - `@backan/core/test`: re-exports `hono/testing` helpers.
 
@@ -60,7 +60,7 @@ Use `backan` when you want a single dependency for both building the app and usi
 
 `server({ app, ... })` starts a Node HTTP server with:
 
-- zero-config defaults (`localhost`, port `80` or `443` protocol hint, `http`),
+- zero-config defaults (`localhost`, port `80` or `443` protocol hint, `http`), returns the Node server handle (also works with port `0` for ephemeral ports),
 - automatic next-port search with `autoPort: true`,
 - CLI flag support with `allowFlags: true` (`--port`, `--hostname`, `--protocol`, `--autoPort`),
 - lifecycle callbacks `onSuccess`, `onError` and `onExit`,
@@ -70,8 +70,8 @@ Use `backan` when you want a single dependency for both building the app and usi
 
 - `build(...)` (from `binarium`) builds standalone executables from a server entry file.
 - `buildSchema({ app, output, dts })` writes an OpenAPI JSON file and (by default) an accompanying `*.d.ts` file with the generated OpenAPI types. Returns a Promise.
-- `buildMD({ app, output })` creates OpenAPI schema temporarily and converts it to Markdown with `openapi-to-md`.
-- CLI: `backan-builder --input=src/server.ts --name=my-app --outDir=build --type=all`.
+- `buildMD({ app, output })` creates OpenAPI schema temporarily and converts it to Markdown with `openapi-to-md` (spawned without a shell).
+- CLI: `backan-builder --input=src/server.ts --name=my-app --output=build --type=all`; supports `--json` for machine-readable output and exits non-zero on failure.
 
 ## `@backan/client`
 

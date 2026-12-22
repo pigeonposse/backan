@@ -1,0 +1,30 @@
+name: Changeset check
+
+on:
+    pull_request:
+        branches: [main]
+
+permissions:
+    contents: read
+
+jobs:
+    changeset:
+        if: github.actor != 'dependabot[bot]'
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  fetch-depth: 0
+
+            - name: Setup workspace
+              uses: ./.github/actions/setup/
+
+            - name: Require a changeset when packages change
+              run: |
+                  changed=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD" | grep -E '^packages/' || true)
+                  if [ -z "$changed" ]; then
+                    echo "No package changes detected; skipping changeset check."
+                    exit 0
+                  fi
+                  pnpm exec changeset status --since="origin/${{ github.base_ref }}"

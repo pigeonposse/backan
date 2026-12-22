@@ -5,14 +5,14 @@
  */
 import type { PlaywrightTestConfig } from '@playwright/test'
 
-const port                         = 13124
+const port = 13124
 const config: PlaywrightTestConfig = {
-	webServer : {
-		command : `pnpm run preview --port ${port}`,
+	webServer: {
+		command: `pnpm run preview --port ${port}`,
 		port,
 	},
-	testDir   : 'tests',
-	testMatch : /(.+\.)?(test|spec)\.[jt]s/,
+	testDir: 'tests',
+	testMatch: /(.+\.)?(test|spec)\.[jt]s/,
 }
 
 export default config

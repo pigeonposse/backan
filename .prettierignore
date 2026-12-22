@@ -1,0 +1,17 @@
+node_modules
+dist
+build
+packages/*/dist
+packages/*/build
+packages/docs/build
+docs/dev-dist
+docs/.vitepress
+.pnpm-store
+pnpm-lock.yaml
+package-lock.json
+*.log
+.DS_Store
+*.md
+!packages/*/package.json
+.dovenv/husky
+packages/builder/examples/schema/openapi.json

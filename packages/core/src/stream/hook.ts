@@ -1,5 +1,3 @@
-/* eslint-disable jsdoc/require-param-type */
-
 type hookStdoutCallback = (
 	string: string,
 	encoding: BufferEncoding,
@@ -13,35 +11,35 @@ type hookStdoutCallback = (
  *                          The callback receives four parameters: the output string, encoding, file descriptor, and a boolean indicating if it's stderr.
  * @returns {void}          - A function to restore the original stdout and stderr behavior.
  */
-export const hookStdout = ( callback: hookStdoutCallback ) => {
-
-
-	const boundProcessStdout = process.stdout.write.bind( process.stdout )
-	const boundProcessStderr = process.stderr.write.bind( process.stderr )
-	// @ts-ignore
-	process.stdout.write = ( string: string, encoding: BufferEncoding, fd?: number ): boolean => {
-
-		boundProcessStdout( string, encoding )
-		callback( string, encoding, false, fd )
+export const hookStdout = (callback: hookStdoutCallback) => {
+	const boundProcessStdout = process.stdout.write.bind(process.stdout)
+	const boundProcessStderr = process.stderr.write.bind(process.stderr)
+	process.stdout.write = ((
+		string: string | Uint8Array,
+		encoding?: BufferEncoding | ((err?: Error) => void),
+		fd?: (err?: Error) => void,
+	): boolean => {
+		if (typeof string !== 'string') return boundProcessStdout(string)
+		const enc = typeof encoding === 'string' ? encoding : 'utf8'
+		boundProcessStdout(string, enc)
+		callback(string, enc, false, typeof fd === 'number' ? fd : undefined)
 		return true
+	}) as unknown as typeof process.stdout.write
 
-	}
-
-	// @ts-ignore
-	process.stderr.write = ( string: string, encoding: BufferEncoding, fd?: number ): boolean => {
-
-		boundProcessStderr( string, encoding )
-		callback( string, encoding, true, fd )
+	process.stderr.write = ((
+		string: string | Uint8Array,
+		encoding?: BufferEncoding | ((err?: Error) => void),
+		fd?: (err?: Error) => void,
+	): boolean => {
+		if (typeof string !== 'string') return boundProcessStderr(string)
+		const enc = typeof encoding === 'string' ? encoding : 'utf8'
+		boundProcessStderr(string, enc)
+		callback(string, enc, true, typeof fd === 'number' ? fd : undefined)
 		return true
-
-	}
+	}) as unknown as typeof process.stderr.write
 
 	return () => {
-
 		process.stdout.write = boundProcessStdout
 		process.stderr.write = boundProcessStderr
-
 	}
-
 }
-

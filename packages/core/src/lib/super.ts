@@ -1,21 +1,17 @@
 import { OpenAPIHono } from '@hono/zod-openapi'
 
-import {
-	ERROR_ID,
-	RESPONSE_MESSAGES,
-} from './const'
+import { ERROR_ID, RESPONSE_MESSAGES } from './const'
 import * as response from './response'
-import { Route }     from './route'
-import { validate }  from './validate'
+import { Route } from './route'
+import { validate } from './validate'
 
 import type { Context } from 'hono'
 
-
 type AppResponse = {
-	add400Error      : ( c: Context, e: unknown ) => ReturnType<typeof response.add400Error>
-	add400ErrorObject: ( e: unknown ) => ReturnType<typeof response.add400ErrorObject>
-	add404Error      : typeof response.add404Error
-	add500Error      : ( c: Context, e: unknown ) => ReturnType<typeof response.add500Error>
+	add400Error: (c: Context, e: unknown) => ReturnType<typeof response.add400Error>
+	add400ErrorObject: (e: unknown) => ReturnType<typeof response.add400ErrorObject>
+	add404Error: typeof response.add404Error
+	add500Error: (c: Context, e: unknown) => ReturnType<typeof response.add500Error>
 	add500ErrorObject: typeof response.add500ErrorObject
 	addSuccess201Response: typeof response.addSuccess201Response
 	addSuccess202Response: typeof response.addSuccess202Response
@@ -25,22 +21,26 @@ type AppResponse = {
 	responseJSONError500: typeof response.responseJSONError500
 	responseJSONSuccess: typeof response.responseJSONSuccess
 	responseStreamSuccess: typeof response.responseStreamSuccess
-	schemaError400   : typeof response.schemaError400
-	schemaError404   : typeof response.schemaError404
-	schemaError500   : typeof response.schemaError500
+	schemaError400: typeof response.schemaError400
+	schemaError404: typeof response.schemaError404
+	schemaError500: typeof response.schemaError500
 }
 
 export class AppSuper<Env extends object> {
+	/**
+	 * Whether error responses include internal error details (stack traces/objects).
+	 * Defaults to false in production (`NODE_ENV=production`) and true otherwise.
+	 */
+	errorDetails: boolean =
+		typeof process !== 'undefined' && process.env?.NODE_ENV === 'production' ? false : true
 
 	/**
 	 * Method to add route with OpenAPI configuration.
 	 */
-	add : AppSuper<Env>['app']['openapi']
+	add: AppSuper<Env>['app']['openapi']
 
 	constructor() {
-
 		this.add = this.app.openapi
-
 	}
 
 	/**
@@ -50,14 +50,14 @@ export class AppSuper<Env extends object> {
 	 */
 	validation = validate
 
-	RESPONSE_MESSAGES = RESPONSE_MESSAGES
+	RESPONSE_MESSAGES = { ...RESPONSE_MESSAGES }
 
 	/**
 	 * Predefined error IDs used for consistent error identification in responses.
 	 * These are used throughout the application to ensure uniform error handling.
 	 *
 	 */
-	ERROR_ID = ERROR_ID
+	ERROR_ID = { ...ERROR_ID }
 
 	/**
 	 * Contains methods to generate and handle responses, including error handling.
@@ -66,49 +66,57 @@ export class AppSuper<Env extends object> {
 	 */
 	response: AppResponse = {
 		...response,
-		addSuccessResponse : response.addSuccessResponse,
-		add500ErrorObject  : response.add500ErrorObject,
-		add500Error        : ( c: Context, e: unknown ) => {
-
-			const data = {
-				id    : this.ERROR_ID.SERVER_FETCH,
-				error : e,
+		addSuccessResponse: response.addSuccessResponse,
+		add500ErrorObject: response.add500ErrorObject,
+		add500Error: (c: Context, e: unknown) => {
+			const loggedData = {
+				id: this.ERROR_ID.SERVER_FETCH,
+				error: e,
 			}
-			this.logger( JSON.stringify( response.add500ErrorObject( data ) ) )
-			return response.add500Error( c, data )
-
+			this.logger(JSON.stringify(response.add500ErrorObject(loggedData)))
+			return response.add500Error(
+				c,
+				this.errorDetails ? loggedData : { id: this.ERROR_ID.SERVER_FETCH, error: {} },
+			)
 		},
-		add400ErrorObject : ( e: unknown ) => {
-
-			// console.log(e)
-			return response.add400ErrorObject( {
-				id      : e && typeof e == 'object' && 'message' in e ? e.message as string : this.ERROR_ID.BAD_REQUEST,
-				message : this.RESPONSE_MESSAGES.ERROR_400,
-				error   : e,
-			} )
-
+		add400ErrorObject: (e: unknown) => {
+			const object = e && typeof e === 'object' ? (e as Record<string, unknown>) : undefined
+			const id =
+				typeof object?.id === 'string'
+					? object.id
+					: typeof object?.message === 'string'
+						? object.message
+						: this.ERROR_ID.BAD_REQUEST
+			const message =
+				typeof object?.id === 'string' && typeof object.message === 'string'
+					? object.message
+					: this.RESPONSE_MESSAGES.ERROR_400
+			const error = object && 'error' in object ? object.error : e
+			return response.add400ErrorObject({
+				id,
+				message,
+				error,
+			})
 		},
-		add400Error : ( c: Context, e: unknown ) => {
-
-			const res =  this.response.add400ErrorObject( e )
+		add400Error: (c: Context, e: unknown) => {
+			const res = this.response.add400ErrorObject(e)
 			// console.log( res )
-			this.logger( JSON.stringify( res ) )
-			return response.add400Error( c, res )
-
+			this.logger(JSON.stringify(res))
+			return response.add400Error(c, res)
 		},
 	}
 
-	protected app = new OpenAPIHono<Env>( { defaultHook : ( res, c ) => {
+	protected app = new OpenAPIHono<Env>({
+		defaultHook: (res, c) => {
+			if (res.success) return res
 
-		if ( res.success ) return res
-
-		return this.response.add400Error( c, {
-			id      : this.ERROR_ID.VALIDATION,
-			message : this.RESPONSE_MESSAGES.ERROR_400,
-			error   : res.error.issues,
-		} )
-
-	} } )
+			return this.response.add400Error(c, {
+				id: this.ERROR_ID.VALIDATION,
+				message: this.RESPONSE_MESSAGES.ERROR_400,
+				error: res.error.issues,
+			})
+		},
+	})
 
 	/**
 	 * Hono app instace for add hono custom routes or middlewars or etc
@@ -128,36 +136,27 @@ export class AppSuper<Env extends object> {
 	 *   fs.appendFileSync('app.log', data + '\n');
 	 * };
 	 */
-	logger = ( data: string ) => {
-
-		const isJsonString = ( str: string ) => {
-
+	logger = (data: string) => {
+		const isJsonString = (str: string) => {
 			try {
-
-				JSON.parse( str )
+				JSON.parse(str)
 				return true
-
-			}
-			catch ( _e ) {
-
+			} catch {
 				return false
-
 			}
-
 		}
 
-		const isJSON    = isJsonString( data )
+		const isJSON = isJsonString(data)
 		const timestamp = new Date().toISOString()
 
 		console.log(
 			isJSON
 				? {
-					...JSON.parse( data ),
-					time : timestamp,
-				}
+						...JSON.parse(data),
+						time: timestamp,
+					}
 				: data,
 		)
-
 	}
 
 	/**
@@ -166,10 +165,8 @@ export class AppSuper<Env extends object> {
 	 * @param route
 	 * @deprecated
 	 */
-	addRoute<R extends Route<Env, string>>(  route: R ) {
-
-		this.app.route( route.path, route.app )
-
+	addRoute<R extends Route<Env, string>>(route: R) {
+		this.app.route(route.path, route.app)
 	}
 
 	/**
@@ -178,25 +175,31 @@ export class AppSuper<Env extends object> {
 	 * @param path
 	 * @param route
 	 */
-	route<R extends AppSuper<Env>>( path: string, route: R ) {
-
-		this.app.route( path, route.app )
-
+	route<R extends AppSuper<Env>>(path: string, route: R) {
+		this.app.route(path, route.app)
 	}
 
-	// eslint-disable-next-line jsdoc/require-param
 	/**
 	 * Registers an OpenAPI component within the app's OpenAPI registry.
 	 * @returns {void}
 	 */
-	addComponent<T extends Parameters<typeof this.app.openAPIRegistry.registerComponent>[0]>(
-		type: T,
+	addComponent(
+		type:
+			| 'schemas'
+			| 'responses'
+			| 'parameters'
+			| 'examples'
+			| 'requestBodies'
+			| 'headers'
+			| 'securitySchemes'
+			| 'links'
+			| 'callbacks'
+			| 'pathItems'
+			| 'mediaTypes',
 		name: string,
-		component: Parameters<typeof this.app.openAPIRegistry.registerComponent<T>>[2],
+		component: unknown,
 	) {
-
-		return this.app.openAPIRegistry.registerComponent<T>( type, name, component )
-
+		return this.app.openAPIRegistry.registerComponent(type, name, component as never)
 	}
 
 	/**
@@ -204,15 +207,13 @@ export class AppSuper<Env extends object> {
 	 * @returns {string[]} - An array of unique paths as strings.
 	 */
 	getPaths() {
-
 		const uniquePaths = new Set(
-			this.app.all().routes
-				.filter( d => d.path && !d.path.endsWith( '*' ) )
-				.map( d => d.path ),
+			this.app
+				.all()
+				.routes.filter((d) => d.path && !d.path.endsWith('*'))
+				.map((d) => d.path),
 		)
 
-		return Array.from( uniquePaths )
-
+		return Array.from(uniquePaths)
 	}
-
 }

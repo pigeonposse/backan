@@ -149,16 +149,23 @@ pnpm . docs generate-assets  # regenerate PWA icons/assets (via pnpm build-asset
 
 The production build is executed by `pnpm build:docs` (or as the last step of `pnpm build`). Pages can use VitePress features supported by the theme: frontmatter, `@include` partials (see `docs/guide/core/index.md` for examples), code groups, containers and `twoslash` code fences. `twoslash` samples are type-checked against the built package declarations, so run a package build first when changing public types.
 
-### Linting
+### Linting and formatting
+
+The repository migrated from ESLint to **oxlint** and **Prettier**:
 
 ```bash
-pnpm . lint eslint --silent          # lint the workspace (legacy files may still report style issues)
-pnpm . lint staged --silent          # lint staged files (pre-commit hook)
+pnpm lint                            # oxlint .
+pnpm lint:fix                        # oxlint --fix .
+pnpm format                          # prettier --write .
+pnpm format:check                    # prettier --check .
 pnpm . lint commitlint --silent $1   # lint commit messages (commit-msg hook)
 pnpm . lint publint --silent         # check publishable package contents
 ```
 
-ESLint configuration is `eslint.config.js`, which imports `lint.dovenvEslintConfig` from `@dovenv/theme-pigeonposse` and ignores templates, partials, declaration files, changelogs and READMEs.
+- `oxlintrc.json` configures oxlint (recommended rules, ignores generated/build directories and templates output).
+- `.prettierrc` uses the repository convention: tabs (`tabWidth: 4`), no semicolons, single quotes, trailing commas and print width 100.
+- `.prettierignore` excludes generated output, lockfiles, Markdown docs, changelogs and Husky internals.
+- The pre-commit hook runs `pnpm test:check-ws`, `pnpm lint` and `pnpm format:check`.
 
 ### Git and commits
 
@@ -169,7 +176,7 @@ pnpm . git --help          # other Git helpers (add, commit, branch, pull, push.
 
 Hooks live in `.dovenv/husky/`:
 
-- **pre-commit**: `pnpm test:check-ws` and `pnpm . lint staged`.
+- **pre-commit**: `pnpm test:check-ws`, `pnpm lint` and `pnpm format:check`.
 - **commit-msg**: `pnpm . lint commitlint` against Conventional Commits with the scopes from `.dovenv/main.js`.
 
 ### Packages, versions and publishing
@@ -215,6 +222,6 @@ pnpm . alias           # list aliases
 
 - Add new packages under `packages/`; `pnpm-workspace.yaml` already includes `packages/*`.
 - Add commit scopes in `.dovenv/main.js`.
-- Add ESLint ignore patterns in `eslint.config.js`.
+- Add ignore patterns/rule overrides in `oxlintrc.json` and `.prettierignore`.
 - Add documentation sidebar entries in `packages/docs/dovenv.config.js`.
 - Keep `pnpm . check` passing after changing workspace metadata.

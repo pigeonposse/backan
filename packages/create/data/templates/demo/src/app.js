@@ -7,23 +7,20 @@
 
 import { App } from 'backan'
 
-import getRoute    from './routes/get'
-import postRoute   from './routes/post'
+import getRoute from './routes/get'
+import postRoute from './routes/post'
 import streamRoute from './routes/stream'
 
-import {
-	version, 
-	name, 
-} from '../package.json'
+import { version, name } from '../package.json'
 
-const app = new App( {
+const app = new App({
 	version,
-	title       : name,
-	description : `${name} API documentation`,
-} )
+	title: name,
+	description: `${name} API documentation`,
+})
 
-app.addRoute( getRoute )
-app.addRoute( postRoute )
-app.addRoute( streamRoute )
+app.route('get-example', getRoute)
+app.route('post-example', postRoute)
+app.route('stream-example', streamRoute)
 
 export default app

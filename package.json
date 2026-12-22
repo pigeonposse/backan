@@ -63,7 +63,11 @@
 		"test:pkgs": "pnpm -r --if-present run test:unit",
 		"test:transform-ws": "dovenv transform --silent",
 		"test:unit": "pnpm --filter @backan/config test",
-		"verify": "pnpm test && pnpm build && pnpm security:audit"
+		"verify": "pnpm format:check && pnpm lint && pnpm build && pnpm test && pnpm security:audit",
+		"lint": "oxlint .",
+		"lint:fix": "oxlint --fix .",
+		"format": "prettier --write .",
+		"format:check": "prettier --check ."
 	},
 	"devDependencies": {
 		"@backan/config": "workspace:*",
@@ -74,7 +78,8 @@
 		"@microsoft/api-extractor": "~7.61.1",
 		"@playwright/test": "~1.66.1",
 		"@types/node": "~26.6.12",
-		"eslint": "~10.17.0",
+		"oxlint": "~1.98.0",
+		"prettier": "~3.10.3",
 		"rimraf": "~6.1.6",
 		"tslib": "~2.9.1",
 		"tsx": "~4.23.16",

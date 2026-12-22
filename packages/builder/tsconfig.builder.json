@@ -35,9 +35,5 @@
 		"outDir": "./dist",
 		"baseUrl": "./src"
 	},
-	"include": [
-		"./src/",
-		"../../package.json",
-		"./package.json"
-	]
+	"include": ["./src/", "../../package.json", "./package.json"]
 }

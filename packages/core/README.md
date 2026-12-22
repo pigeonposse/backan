@@ -23,6 +23,10 @@ All in one web API builder.
 
 > This package contains **_BACKAN_** Core library
 
+> [!TIP]
+> Full docs: <https://backan.pigeonposse.com/> · Development guide: [docs/guide/development](https://github.com/pigeonposse/backan/blob/main/docs/guide/development/index.md)
+
+
 <!-- PIGEONPOSSE START DOCS -->
 ## Table of Contents
 

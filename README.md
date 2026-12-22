@@ -173,8 +173,8 @@ pnpm install --frozen-lockfile
 - `.dovenv/main.js`: theme setup, commit scopes and TODO workspace scan.
 - `.dovenv/core.js`: shared workspace config (`getWorkspaceConfig`) pointing to `packages/backan`.
 - `packages/docs/dovenv.config.js`: VitePress docs configuration (`input: '../../docs'`, `output: 'build'`, sidebar, PWA manifest, custom CSS).
-- `.dovenv/husky/`: pre-commit (workspace checks + staged lint) and commit-msg (commitlint) hooks.
-- `eslint.config.js`: shared ESLint config from `@dovenv/theme-pigeonposse`.
+- `.dovenv/husky/`: pre-commit (workspace checks + oxlint + Prettier check) and commit-msg (commitlint) hooks.
+- `oxlintrc.json` and `.prettierrc`: oxlint and Prettier configuration (Prettier uses tabs, no semicolons, single quotes and trailing commas).
 
 ### Documentation
 
@@ -195,8 +195,10 @@ Add new pages under `docs/` and register them in the sidebar inside `packages/do
 - `pnpm-workspace.yaml` enforces `minimumReleaseAge: 1440` (24 h release age) and contains targeted security `overrides` for vulnerable transitive packages.
 - **Dependabot** (`.github/dependabot.yml`) checks npm and GitHub Actions weekly in groups.
 - **Automatic security updates** (`.github/workflows/security-updates.yml`) runs daily: `pnpm audit --fix=override --yes`, updates direct dependencies within `~` ranges, validates with `pnpm verify` and opens/updates a PR with a patch changeset.
-- **Dependabot auto-merge** (`.github/workflows/dependabot-auto-merge.yml`) enables auto-merge for semver-patch updates once checks pass.
+- **Dependabot auto-merge** (`.github/workflows/dependabot-auto-merge.yml`) enables auto-merge for semver-patch/minor updates once required checks pass.
 - **CodeQL** (`.github/workflows/codeql.yml`) scans JavaScript/TypeScript on pushes, PRs and weekly.
+- **Dependency Review** (`.github/workflows/dependency-review.yml`), **Changeset check** (`.github/workflows/changeset-check.yml`) and **SBOM** (`.github/workflows/sbom.yml`) run on PRs/pushes to main.
+- Workflows pin GitHub Actions to commit SHAs. Hono 5 is supported via separate runtime adapter packages (`@hono/node-server`, `@hono/bun`, `@hono/deno`, `@hono/cloudflare-workers`, `@hono/vercel`).
 - `pnpm audit` reports no known vulnerabilities. See [SECURITY.md](SECURITY.md) for reporting vulnerabilities and the production hardening checklist.
 
 Never commit `.env` files or secrets; use environment variables locally and GitHub Secrets in CI (`NPM_ACCESS_TOKEN`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`).

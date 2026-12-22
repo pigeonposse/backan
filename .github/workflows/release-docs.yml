@@ -5,43 +5,43 @@
 name: 🚀📚 Release Documentation
 
 on:
-  workflow_dispatch:
+    workflow_dispatch:
 
 concurrency: ${{ github.workflow }}-${{ github.ref }}
 
 env:
-  GITHUB_TOKEN: ${{ github.token }}
-  DOCS_ID: 'backan'
-  DOCS_DIR: 'packages/docs/build/docs'
-  BUILD_CMD: 'pnpm build'
+    GITHUB_TOKEN: ${{ github.token }}
+    DOCS_ID: 'backan'
+    DOCS_DIR: 'packages/docs/build/docs'
+    BUILD_CMD: 'pnpm build'
 
 permissions:
-  contents: read
+    contents: read
 
 ###############################################################################
 # JOBS
 ###############################################################################
 
 jobs:
-  deploy:
-    runs-on: macos-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
+    deploy:
+        runs-on: macos-latest
+        steps:
+            - name: Checkout
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - name: Setup workspace
-        uses: ./.github/actions/setup/
+            - name: Setup workspace
+              uses: ./.github/actions/setup/
 
-      - name: Build workspace
-        run: ${{ env.BUILD_CMD }}
+            - name: Build workspace
+              run: ${{ env.BUILD_CMD }}
 
-      - name: Deploy in Cloudflare Pages
-        uses: cloudflare/wrangler-action@v4
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy ${{ env.DOCS_DIR }} --project-name=${{ env.DOCS_ID }}
-          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
-          packageManager: pnpm
+            - name: Deploy in Cloudflare Pages
+              uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4
+              with:
+                  apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+                  accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+                  command: pages deploy ${{ env.DOCS_DIR }} --project-name=${{ env.DOCS_ID }}
+                  gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+                  packageManager: pnpm
 
 ###############################################################################

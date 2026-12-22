@@ -21,6 +21,10 @@
 
 > This package contains **_BACKAN_** Builder library
 
+> [!TIP]
+> Full docs: <https://backan.pigeonposse.com/> · Development guide: [docs/guide/development](https://github.com/pigeonposse/backan/blob/main/docs/guide/development/index.md)
+
+
 <!-- PIGEONPOSSE START DOCS -->
 The backan builder library allows you to build multiple things. Among others:
 

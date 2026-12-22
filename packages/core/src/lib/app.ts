@@ -7,13 +7,16 @@ import {
 	trimTrailingSlash,
 	ipRestriction,
 	poweredBy as poweredByMW,
+	secureHeaders as secureHeadersMW,
 } from './app-utils'
 import { setHealthRoute } from './health/main'
-import { add404Error }    from './response'
-import { AppSuper }       from './super'
+import { add404Error } from './response'
+import { AppSuper } from './super'
 
 import type { AppParameters } from './types'
-import type { Context }       from 'hono'
+import type { Context } from 'hono'
+import type { GetConnInfo } from 'hono/conninfo'
+import type { IPRestrictionRules } from 'hono/ip-restriction'
 
 type OpenApiObject<Env extends object> = ReturnType<App<Env>['app']['getOpenAPIDocument']>
 
@@ -33,7 +36,6 @@ type OpenApiObject<Env extends object> = ReturnType<App<Env>['app']['getOpenAPID
  * @see https://backan.pigeonposse.com/guide/core/app
  */
 export class App<Env extends object> extends AppSuper<Env> {
-
 	/**
 	 * The version of the application.
 	 */
@@ -54,81 +56,66 @@ export class App<Env extends object> extends AppSuper<Env> {
 	#jsonPretty
 
 	#docs = {
-		path   : '/docs',
-		active : true,
+		path: '/docs',
+		active: true,
 	}
 
 	#health: AppParameters['health'] & {
-		path   : string
-		active : boolean
+		path: string
+		active: boolean
 	} = {
-			path   : '/health',
-			active : true,
-			opts   : undefined,
-		}
+		path: '/health',
+		active: true,
+		opts: undefined,
+	}
 
 	#openApiConfig
 
 	#setNotFound() {
-
-		this.app.notFound( c => {
-
-			const url = this.getDocUrl( c )
-			return add404Error( c, {
-				id      : this.ERROR_ID.PAGE_NOT_FOUND,
-				message : 'Page not found.',
-				help    : url ? `Go to: ${url}` : this.ERROR_ID.NO_DOCS_PROVIDED,
-			} )
-
-		} )
-
+		this.app.notFound((c) => {
+			const url = this.getDocUrl(c)
+			return add404Error(c, {
+				id: this.ERROR_ID.PAGE_NOT_FOUND,
+				message: 'Page not found.',
+				help: url ? `Go to: ${url}` : this.ERROR_ID.NO_DOCS_PROVIDED,
+			})
+		})
 	}
 
 	#setDocs() {
-
-		if ( !this.#docs.path || !this.#docs.active ) return
+		if (!this.#docs.path || !this.#docs.active) return
 
 		const optsJson = `${this.#docs.path}.json`
 
-		this.app.doc( optsJson, this.#openApiConfig )
-		this.app.get( this.#docs.path, swaggerUI( { url: optsJson } ) )
-
+		this.app.doc(optsJson, this.#openApiConfig)
+		this.app.get(this.#docs.path, swaggerUI({ url: optsJson }))
 	}
 
 	#setHealthPath() {
+		if (!this.#health.path || !this.#health.active) return
 
-		if ( !this.#health.path || !this.#health.active ) return
-
-		setHealthRoute(
-			this as unknown as AppSuper<object>,
-			this.#health.path,
-			this.#health.opts,
-		)
-
+		setHealthRoute(this as unknown as AppSuper<object>, this.#health.path, this.#health.opts)
 	}
 
 	#setJSONPrettify() {
-
-		if ( typeof this.#jsonPretty === 'string' ) this.app.use( prettyJSON( {
-			space : 4,
-			query : this.#jsonPretty,
-		} ) )
-		else this.app.use( async ( c, next ) => {
-
-			await next()
-			if ( c.res.headers.get( 'Content-Type' )?.startsWith( 'application/json' ) ) {
-
-				const obj = await c.res.json()
-				c.res     = new Response( JSON.stringify( obj, null, 2 ), c.res )
-
-			}
-
-		} )
-
+		if (typeof this.#jsonPretty === 'string')
+			this.app.use(
+				prettyJSON({
+					space: 4,
+					query: this.#jsonPretty,
+				}),
+			)
+		else
+			this.app.use(async (c, next) => {
+				await next()
+				if (c.res.headers.get('Content-Type')?.startsWith('application/json')) {
+					const obj = await c.res.json()
+					c.res = new Response(JSON.stringify(obj, null, 2), c.res)
+				}
+			})
 	}
 
-	constructor( data?: AppParameters   ) {
-
+	constructor(data?: AppParameters) {
 		const {
 			jsonPretty = true,
 			cors,
@@ -142,85 +129,87 @@ export class App<Env extends object> extends AppSuper<Env> {
 			trailingSlash,
 			hook,
 			poweredBy,
+			secureHeaders = true,
+			errorDetails,
 		} = data || {}
 
 		const isRoute = version && title && description
 
 		super()
 
+		if (typeof errorDetails === 'boolean') this.errorDetails = errorDetails
 		this.#jsonPretty = jsonPretty
-		this.version     = version || ''
-		this.title       = title || ''
+		this.version = version || ''
+		this.title = title || ''
 		this.description = description || ''
-		if ( contact ) this.contact = contact
+		if (contact) this.contact = contact
 
-		if ( hook ) hook.beforeAll?.<Env>( this.app )
+		if (hook) hook.beforeAll?.<Env>(this.app)
 
-		if ( poweredBy !== false ) this.app.use(
-			'*',
-			poweredByMW( { serverName: poweredBy || 'backan' } ),
-		)
+		if (secureHeaders !== false) this.app.use('*', secureHeadersMW())
 
-		if ( trailingSlash ) this.app.use(
-			'*',
-			trailingSlash === 'trim'
-				? trimTrailingSlash()
-				: appendTrailingSlash(),
-		)
+		if (poweredBy !== false)
+			this.app.use('*', poweredByMW({ serverName: poweredBy || 'backan' }))
 
-		if ( this.#jsonPretty ) this.#setJSONPrettify()
-		if ( cors ) this.app.use( '*', corsFunction( cors ) )
+		if (trailingSlash)
+			this.app.use(
+				'*',
+				trailingSlash === 'trim' ? trimTrailingSlash() : appendTrailingSlash(),
+			)
 
-		if ( docs?.active || docs?.active == false ) this.#docs.active = docs.active
-		if ( docs?.path ) this.#docs.path = docs.path
+		if (this.#jsonPretty) this.#setJSONPrettify()
+		if (cors) this.app.use('*', corsFunction(cors))
 
-		if ( health?.active || health?.active == false )
-			this.#health.active = health.active
-		if ( health?.path ) this.#health.path = health.path
-		if ( health?.opts ) this.#health.opts = {
-			...this.#health.opts,
-			...health.opts,
-		}
+		const isProduction =
+			typeof process !== 'undefined' && process.env?.NODE_ENV === 'production'
+		this.#docs.active = docs?.active ?? !isProduction
+		if (docs?.path) this.#docs.path = docs.path
+
+		if (health?.active || health?.active == false) this.#health.active = health.active
+		if (health?.path) this.#health.path = health.path
+		if (health?.opts)
+			this.#health.opts = {
+				...this.#health.opts,
+				...health.opts,
+			}
 
 		this.#openApiConfig = {
-			openapi : '3.0.0',
-			info    : {
-				version     : this.version,
-				title       : this.title,
-				description : this.description,
-				contact     : this.contact,
+			openapi: '3.0.0',
+			info: {
+				version: this.version,
+				title: this.title,
+				description: this.description,
+				contact: this.contact,
 			},
 		}
 
-		if ( cache ) this.app.use( '*', cacheMW( cache ) )
+		if (cache) this.app.use('*', cacheMW(cache))
 
-		if ( isRoute ) {
-
+		if (isRoute) {
 			this.#setDocs()
 			this.#setNotFound()
-
 		}
 
-		if ( health?.active === true ) this.#setHealthPath()
+		if (health?.active === true) this.#setHealthPath()
 
 		this.fetch = this.app.fetch
-
 	}
 
-	setIpRestriction( {
-		pattern = '*', getIP, rules, onError,
-	}:{
-		pattern? : string
-		getIP    : Parameters<typeof ipRestriction>[0]
-		rules?   : Parameters<typeof ipRestriction>[1]
-		onError? : Parameters<typeof ipRestriction>[2]
-	} ) {
-
-		this.app.use(
-			pattern,
-			ipRestriction( getIP, rules || {}, onError ),
-		)
-
+	setIpRestriction({
+		pattern = '*',
+		getIP,
+		rules,
+		onError,
+	}: {
+		pattern?: string
+		getIP: GetConnInfo | ((c: Context) => string)
+		rules?: IPRestrictionRules
+		onError?: (
+			remote: { addr: string; type: 'IPv6' | 'IPv4' | undefined },
+			c: Context,
+		) => Response | Promise<Response>
+	}) {
+		this.app.use(pattern, ipRestriction(getIP, rules || {}, onError))
 	}
 
 	/**
@@ -236,13 +225,13 @@ export class App<Env extends object> extends AppSuper<Env> {
 	 * @param   {Context}            c - The Hono context object.
 	 * @returns {string | undefined}   - The full URL for the OpenAPI documentation, or undefined if not configured.
 	 */
-	getDocUrl( c: Context ) {
-
-		const url      = new URL( c.req.url )
+	getDocUrl(c: Context) {
+		const url = new URL(c.req.url)
 		const protocol = url.protocol ? `${url.protocol}//` : ''
-		const port     = url.port ? `:${url.port}` : ''
-		return this.#docs.path && this.#docs.active ? `${protocol}${url.hostname}${port}${this.#docs.path}` : undefined
-
+		const port = url.port ? `:${url.port}` : ''
+		return this.#docs.path && this.#docs.active
+			? `${protocol}${url.hostname}${port}${this.#docs.path}`
+			: undefined
 	}
 
 	/**
@@ -250,9 +239,6 @@ export class App<Env extends object> extends AppSuper<Env> {
 	 * @returns {object} - The OpenAPI document object.
 	 */
 	getOpenApiObject(): OpenApiObject<Env> {
-
-		return this.app.getOpenAPIDocument( this.#openApiConfig )
-
+		return this.app.getOpenAPIDocument(this.#openApiConfig)
 	}
-
 }

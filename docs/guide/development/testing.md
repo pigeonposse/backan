@@ -43,18 +43,19 @@ pnpm e2e:docs
 
 `packages/docs/playwright.config.ts` starts `pnpm run preview --port 13124` as its web server. The CI `checks` workflow caches Playwright browsers and installs them before running tests.
 
-## Lint and workspace checks
+## Lint, format and workspace checks
 
 ```bash
+pnpm lint                 # oxlint .
+pnpm lint:fix             # oxlint --fix .
+pnpm format               # prettier --write .
+pnpm format:check         # prettier --check .
 pnpm test:check-ws        # dovenv check --silent
 pnpm test:transform-ws    # dovenv transform --silent
-pnpm . lint staged --silent    # lint staged files (pre-commit hook)
-pnpm . lint eslint --silent    # full ESLint run through dovenv
 pnpm . lint publint --silent   # package publish sanity check
 ```
 
-> [!NOTE]
-> The repository's ESLint stylistic baseline still has pre-existing issues in some legacy files; `pnpm verify` and CI do not gate on the full ESLint run yet. Prefer fixing files you touch and keep new code aligned with `eslint.config.js` (tabs, spacing and stylistic rules from `@dovenv/theme-pigeonposse/eslint`).
+`pnpm verify` and CI run `format:check` and `lint` before building and testing. Keep new code aligned with `.prettierrc` (`useTabs: true`, no semicolons, single quotes, trailing commas) and `oxlintrc.json`.
 
 `dovenv check` validates PigeonPosse workspace metadata rules, package schemas, static dependency rules, READMEs and allowed files. Run it after changing `package.json` metadata or workspace files.
 
@@ -72,13 +73,25 @@ Common build observations:
 - Every package's `vite.config.ts` uses `target` from `@backan/config/consts`.
 - If you add a new package export, add the corresponding entry file to `build.lib.entry` in that package's `vite.config.ts`.
 
+## Current test coverage
+
+Unit tests live next to the source code and run with Vitest:
+
+- `packages/core/src/lib/app.test.ts`: health route, child routes, validation errors, secure headers, 404, production docs default, `errorDetails` sanitization and literal validation helpers.
+- `packages/server/src/main.test.ts`: server start/return handle, occupied port error and `autoPort`.
+- `packages/builder/src/builder.test.ts`: `buildSchema` (JSON + `.d.ts`), `dts: false` and `buildMD`.
+- `packages/client/src/main.test.ts`: `openapi-fetch` wrapper success/error parsing.
+- `packages/create/src/main.test.ts`: template catalog, `create()` delegation and template metadata.
+- `packages/backan/src/main.test.ts`: umbrella package re-exports.
+- `packages/_config/src/tests`: config test helper example.
+- `packages/docs/tests`: Playwright home-page smoke test (`pnpm e2e:docs`).
+
 ## Adding tests
 
-There is currently a small amount of unit test coverage (the package scripts are mostly placeholders with `--passWithNoTests`). When adding tests:
-
-- Place them under `packages/<pkg>/src/**/*.test.ts` so Vitest's `vitest run src` picks them up.
+- Place unit tests under `packages/<pkg>/src/**/*.test.ts` so `vitest run src` picks them up.
 - Use `hono/testing` (exported from `backan/test` / `@backan/core/test`) to test routes without starting a network server.
 - Keep tests deterministic and avoid real network calls (mock `fetch` where needed).
 - Add Playwright tests under `packages/docs/tests` for documentation pages.
+- Add tests for every bug fix and new helper; CI runs unit tests and docs E2E.
 
-See the [v1 roadmap](../../todo/v1.md) for known improvements and test gaps.
+See the [v1 roadmap](../../todo/v1.md) for longer-term improvements.

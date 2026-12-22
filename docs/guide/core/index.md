@@ -70,6 +70,17 @@ You can automatically create a `backan` template with:
 - [Middleware](./middleware.md)
 - [Utilities and Hono middleware](./utils.md)
 
+## Recipes
+
+- [Authentication (JWT/JWK)](./auth.md)
+- [File uploads](./uploads.md)
+- [Streaming and SSE](./streaming.md)
+
+## Migrating
+
+- [Route → App and Hono 5 notes](../development/migration.md)
+- [Deployment](../development/deployment.md)
+
 ## Production
 
 - [Security guide](../development/security.md)

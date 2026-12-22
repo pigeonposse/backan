@@ -1,45 +1,49 @@
-
 import { App } from '../src/main'
 
-const id    = 'form'
-const route = new App(  )
+const id = 'form'
+const route = new App()
 
-const {
-	validation, response,
-} = route
+const { validation, response } = route
 
 route.add(
 	{
-		method  : 'post',
-		path    : '/',
-		request : { body : { content : { 'multipart/form-data' : { schema : validation
-			.object( {
-				foo   : validation.string(),
-				bar   : validation.string(),
-				image : validation.instanceof( File ).or( validation.string() ).openapi( {
-					type   : 'string',
-					format : 'binary',
-				} ),
-			} )
-			.openapi( { required: [ 'foo' ] } ) } } } },
-		responses : {
-			200 : response.responseJSONSuccess( validation.object( {
-				foo   : validation.string(),
-				bar   : validation.string().nullable(),
-				image : validation.string().nullable(),
-			} ) ),
-			400 : response.responseJSONError400,
-			500 : response.responseJSONError500,
+		method: 'post',
+		path: '/',
+		request: {
+			body: {
+				content: {
+					'multipart/form-data': {
+						schema: validation
+							.object({
+								foo: validation.string(),
+								bar: validation.string(),
+								image: validation.instanceof(File).or(validation.string()).openapi({
+									type: 'string',
+									format: 'binary',
+								}),
+							})
+							.openapi({ required: ['foo'] }),
+					},
+				},
+			},
 		},
-		tags : [ id ],
+		responses: {
+			200: response.responseJSONSuccess(
+				validation.object({
+					foo: validation.string(),
+					bar: validation.string().nullable(),
+					image: validation.string().nullable(),
+				}),
+			),
+			400: response.responseJSONError400,
+			500: response.responseJSONError500,
+		},
+		tags: [id],
 	},
-	async c => {
+	async (c) => {
+		const { foo, bar, image } = c.req.valid('form')
 
-		const {
-			foo, bar, image,
-		} = c.req.valid( 'form' )
-
-		if ( image instanceof File ) {
+		if (image instanceof File) {
 			// save file code here
 		}
 
@@ -47,11 +51,10 @@ route.add(
 			{
 				foo,
 				bar,
-				image : image instanceof File ? image.name : null,
+				image: image instanceof File ? image.name : null,
 			},
 			200,
 		)
-
 	},
 )
 

@@ -1,72 +1,61 @@
-import { App }    from '../src/main'
+import { App } from '../src/main'
 import { stream } from '../src/utils'
 
-const id    = 'loop'
-const route = new App(  )
+const id = 'loop'
+const route = new App()
 
 route.add(
 	{
-		method    : 'post',
-		path      : '/',
-		request   : { body: { content: { 'application/json': { schema: route.validation.object( { loop: route.validation.number() } ) } } } },
-		responses : {
-			200 : route.response.responseStreamSuccess( route.validation.string() ),
-			400 : route.response.responseJSONError400,
-			500 : route.response.responseJSONError500,
+		method: 'post',
+		path: '/',
+		request: {
+			body: {
+				content: {
+					'application/json': {
+						schema: route.validation.object({ loop: route.validation.number() }),
+					},
+				},
+			},
 		},
-		tags : [ id ],
+		responses: {
+			200: route.response.responseStreamSuccess(route.validation.string()),
+			400: route.response.responseJSONError400,
+			500: route.response.responseJSONError500,
+		},
+		tags: [id],
 	},
 	// @ts-ignore
-	async c => {
-
+	async (c) => {
 		try {
-
-			const json = c.req.valid( 'json' )
+			const json = c.req.valid('json')
 
 			return await stream(
 				c,
-				async stream => {
-
-					const write = async ( data: string, success = true ) => {
-
+				async (stream) => {
+					const write = async (data: string, success = true) => {
 						await stream.writeln(
-							JSON.stringify( {
+							JSON.stringify({
 								success,
 								data,
-							} ),
+							}),
 						)
-
 					}
 
-					stream.onAbort( async () =>
-						await write( 'aborted', false ),
-					)
+					stream.onAbort(async () => await write('aborted', false))
 
-					for ( let i = 0; i < json.loop; i++ ) {
-
-						await write( i.toString() )
-
+					for (let i = 0; i < json.loop; i++) {
+						await write(i.toString())
 					}
 
 					await stream.close()
-
 				},
-				async ( e, stream ) => {
-
-					await stream.writeln(
-						JSON.stringify( route.response.add400ErrorObject( e ) ),
-					)
-
+				async (e, stream) => {
+					await stream.writeln(JSON.stringify(route.response.add400ErrorObject(e)))
 				},
 			)
-
+		} catch (e) {
+			return route.response.add400Error(c, e)
 		}
-		catch ( e ) {
-
-			return route.response.add400Error( c, e )
-
-		}
-
 	},
 )
 
