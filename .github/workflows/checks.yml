@@ -17,6 +17,7 @@ env:
     NPM_TOKEN: ${{ secrets.NPM_ACCESS_TOKEN }}
 
 permissions:
+    actions: write
     contents: write
     pull-requests: write
     id-token: write
@@ -156,7 +157,7 @@ jobs:
             #########################################################################
 
             - name: Call workflow for deploy Documentation
-              if: github.event_name != 'pull_request' && steps.updated.outputs.docs_version != ''
+              if: github.event_name != 'pull_request' && steps.changesets.outputs.published == 'true'
               uses: benc-uk/workflow-dispatch@d004979be141727c7a17c28f603e2facc40d0855 # v1
               with:
                   workflow: release-docs.yml
