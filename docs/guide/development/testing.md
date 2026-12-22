@@ -69,7 +69,7 @@ This compiles all packages and finally `pnpm build:docs`. The docs build type-ch
 
 Common build observations:
 
-- `vite-plugin-dts` runs with `bundleTypes: true` and `entryRoot: 'src'`; keep those options so declarations are flattened into `dist/main.d.ts` etc.
+- `vite-plugin-dts` runs with `entryRoot: 'src'` (no `bundleTypes`); declarations are emitted per-file into `dist/main.d.ts`, `dist/utils.d.ts`, etc. via the `@typescript/typescript6` fallback.
 - Every package's `vite.config.ts` uses `target` from `@backan/config/consts`.
 - If you add a new package export, add the corresponding entry file to `build.lib.entry` in that package's `vite.config.ts`.
 

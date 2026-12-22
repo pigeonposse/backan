@@ -28,11 +28,5 @@ export default defineConfig({
 			formats: ['es'],
 		},
 	},
-	plugins: [
-		dts({
-			bundleTypes: true,
-			entryRoot: 'src',
-		}),
-		devServer({ entry: 'examples/app.ts' }),
-	],
+	plugins: [dts({ entryRoot: 'src' }), devServer({ entry: 'examples/app.ts' })],
 })

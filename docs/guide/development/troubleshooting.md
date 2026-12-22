@@ -14,9 +14,16 @@ minimumReleaseAgeExclude:
   - package-name@1.2.3
 ```
 
-## `unplugin-dts` errors with TypeScript 7
+## TypeScript 7 / `unplugin-dts` / Twoslash
 
-TypeScript 7+ does not expose the JavaScript Compiler API used by `vite-plugin-dts`/`unplugin-dts`. The current toolchain requires `typescript@~6.0.3` (and `@microsoft/api-extractor` compatible with it). Keep TypeScript 6 until `unplugin-dts` and API Extractor support TS7; see [Migration guide](./migration.md#typescript-7-status).
+The project uses **TypeScript `~7.1.2`**. Because TS7 does not expose the JavaScript Compiler API, `@typescript/typescript6` is installed as a fallback:
+
+- `vite-plugin-dts` / `unplugin-dts` uses TS6 for declaration emit (`dts({ entryRoot: 'src' })`, without `bundleTypes`).
+- Docs `twoslash` uses the TS6 compiler API explicitly (`twoslash: { twoslashOptions: { tsModule: ts6, tsLibDirectory } }` in `packages/docs/dovenv.config.js`).
+- `@backan/builder` aliases `typescript` to `@typescript/typescript6` in `packages/builder/vite.config.ts` and bundles `openapi-typescript` (`resolve.noExternal`) so schema `.d.ts` generation works under TS7. `@typescript/typescript6` is a runtime dependency of the builder; do not remove the alias or change `openapi-typescript` back to an external runtime import.
+- Scaffolded TypeScript projects (`packages/create/data/templates/*-ts`) include `@typescript/typescript6` and use `dts({ entryRoot: 'src' })` for the same reason.
+- Do not re-enable `bundleTypes: true` or remove `@typescript/typescript6` while on TypeScript 7.
+- `preinstall` runs `pnpm audit --audit-level=moderate`; installs fail if the lockfile contains vulnerable packages.
 
 ## `pnpm audit` shows a vulnerability
 
@@ -52,20 +59,17 @@ Hono 5 moved runtime adapters to separate packages. Install the adapter for your
 
 ## Build fails with `unresolved relative imports` in `.d.ts`
 
-`vite-plugin-dts` 5 bundles declarations with `bundleTypes: true`. If a public type references a private/unexported local helper or a declaration cannot be emitted (TS7056 “inferred type exceeds maximum length”), add an explicit type annotation. See `AppResponse` in `packages/core/src/lib/super.ts` and `JSONResponse` in `packages/core/src/lib/response.ts` for examples.
+`vite-plugin-dts` emits declarations per-file with `entryRoot: 'src'`. If a public type references a private/unexported local helper or a declaration cannot be emitted (TS7056 “inferred type exceeds maximum length”), add an explicit type annotation. See `AppResponse` in `packages/core/src/lib/super.ts` and `JSONResponse` in `packages/core/src/lib/response.ts` for examples.
 
 ## Missing `dist/main.d.ts` or nested `dist/packages/...` folders
 
 Check `vite.config.ts`:
 
 ```ts
-dts( {
-	bundleTypes : true,
-	entryRoot   : 'src',
-} )
+dts( { entryRoot: 'src' } )
 ```
 
-Also make sure every exported subpath in `package.json` has a matching entry file in `build.lib.entry`.
+With TypeScript 7 declarations are emitted per-file; do not enable `bundleTypes`/`rollupTypes`. Also make sure every exported subpath in `package.json` has a matching entry file in `build.lib.entry`.
 
 ## Docs build fails at `Twoslash (ts) Error`
 

@@ -1,6 +1,6 @@
 {
 	"name": "@backan/docs",
-	"version": "0.2.10",
+	"version": "0.2.11",
 	"private": true,
 	"description": "Documentation for backan",
 	"repository": {
@@ -24,6 +24,7 @@
 		"@backan/core": "workspace:*",
 		"@backan/server": "workspace:*",
 		"backan": "workspace:*",
-		"create-backan": "workspace:*"
+		"create-backan": "workspace:*",
+		"@typescript/typescript6": "~6.0.2"
 	}
 }

@@ -1,7 +1,11 @@
 import { defineConfig } from '@dovenv/core'
+import { dirname } from 'node:path'
+import ts6 from '@typescript/typescript6'
 import ppTheme from '@dovenv/theme-pigeonposse'
 
 import corePlugin from '../../.dovenv/core.js'
+
+const ts6LibDirectory = dirname(ts6.getDefaultLibFilePath({}))
 
 const sidebar = [
 	{
@@ -157,6 +161,12 @@ export default defineConfig(
 			autoSidebar: {
 				intro: false,
 				reference: false,
+			},
+			twoslash: {
+				twoslashOptions: {
+					tsModule: ts6,
+					tsLibDirectory: ts6LibDirectory,
+				},
 			},
 			pwa: {
 				manifest: {

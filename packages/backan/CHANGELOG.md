@@ -1,5 +1,13 @@
 # backan
 
+## 0.2.11
+
+### Patch Changes
+
+- Update dependencies to their latest releases (TypeScript 7.1.2, Vite 8.4.5, oxlint 1.99.0, Hono 5.0.4 and related Hono packages), run `pnpm run security:audit` from root `preinstall`, and keep TypeScript 7 compatibility for declaration emit, builder schema generation, docs Twoslash and scaffolded TypeScript templates.
+- Updated dependencies []:
+  - @backan/core@0.2.11
+
 ## 0.2.10
 
 ### Patch Changes

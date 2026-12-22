@@ -36,9 +36,7 @@ export default defineConfig({
 		},
 	},
 	plugins: [
-		dts({
-			rollupTypes: true,
-		}),
+		dts({ entryRoot: 'src' }),
 		devServer({
 			entry: 'src/app', // The file path of your application.
 		}),

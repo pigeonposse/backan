@@ -1,6 +1,6 @@
 {
 	"name": "@backan/core",
-	"version": "0.2.10",
+	"version": "0.2.11",
 	"description": "All in one web API builder. Create endpoints with type validations and OpenApi documentation, safely and quickly.",
 	"keywords": [
 		"api",
@@ -56,9 +56,9 @@
 		"test:unit": "vitest run src --passWithNoTests"
 	},
 	"dependencies": {
-		"@hono/swagger-ui": "~0.6.3",
-		"@hono/zod-openapi": "~1.6.4",
-		"hono": "~5.0.3"
+		"@hono/swagger-ui": "~0.6.4",
+		"@hono/zod-openapi": "~1.6.5",
+		"hono": "~5.0.4"
 	},
 	"devDependencies": {
 		"@hono/vite-dev-server": "~0.26.1"

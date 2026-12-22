@@ -5,7 +5,7 @@
 - Direct npm dependencies use the `~` range (for example `~4.13.27`) so patch releases are picked up automatically while minor/major upgrades still require an explicit change.
 - Workspace links always use `workspace:*`.
 - `pnpm-lock.yaml` is committed. CI and the composite setup action install with `pnpm install --frozen-lockfile`.
-- `pnpm-workspace.yaml` sets `minimumReleaseAge: 1440`: pnpm only resolves versions published at least 24 hours ago, reducing the blast radius of a compromised or freshly broken release. If a security fix is urgent, add an exception in `minimumReleaseAgeExclude` with a review note instead of removing the policy.
+- `pnpm-workspace.yaml` sets `minimumReleaseAge: 1440`: pnpm only resolves versions published at least 24 hours ago, reducing the blast radius of a compromised or freshly broken release. Latest requested releases can be allowed individually through `minimumReleaseAgeExclude`; add a review note and remove the exception once mature.
 - Native build scripts are allow-listed in `pnpm-workspace.yaml` (`allowBuilds: { esbuild: true, sharp: true }`). Add packages there only when a build script is really required.
 
 ## Security overrides
@@ -29,7 +29,7 @@ pnpm dovenv ws outdated                  # list outdated packages
 pnpm outdated -r                    # check direct updates
 ```
 
-Current state: `pnpm audit` reports **no known vulnerabilities** as of the dependency update in this release. Hono has been migrated to 5.0.x (`~5.0.3`). TypeScript remains on `~6.0.3`: TypeScript 7 removed the JavaScript Compiler API that `vite-plugin-dts`/`unplugin-dts` and API Extractor still need for declaration bundling, so TS7 is tracked as a separate migration (see [Migration guide](./migration.md#typescript-7-status)).
+Current state: `pnpm audit` reports **no known vulnerabilities** as of the dependency update in this release. All direct dependencies are pinned to their latest releases: TypeScript `~7.1.2`, Vite `~8.4.5`, oxlint `~1.99.0`, API Extractor `~7.61.2`, Hono `~5.0.4`, `@hono/zod-openapi` `~1.6.5` and `@hono/swagger-ui` `~0.6.4`. `@typescript/typescript6` remains as the TS6 compiler-API fallback for declaration emit, docs `twoslash` and `@backan/builder` (which bundles `openapi-typescript` with a `typescript` → TS6 alias). The scaffolded TypeScript templates use TypeScript `~7.1.2` too, with the same TS6 fallback for `vite-plugin-dts`.
 
 ## Dependabot
 

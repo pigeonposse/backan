@@ -68,13 +68,10 @@ pnpm install --frozen-lockfile
 Each library package uses Vite (`ssr` library mode) and `vite-plugin-dts` 5 with:
 
 ```js
-dts( {
-	bundleTypes : true,
-	entryRoot   : 'src',
-} )
+dts( { entryRoot: 'src' } )
 ```
 
-`bundleTypes` rolls declarations into `dist/main.d.ts`, `dist/utils.d.ts`, etc., and `entryRoot: 'src'` keeps them flat inside `dist/`. Packages are built in dependency order by the root `build` script:
+`entryRoot: 'src'` keeps declarations flat inside `dist/` (`dist/main.d.ts`, `dist/utils.d.ts`, etc.). With TypeScript 7 the declarations are emitted per-file using the `@typescript/typescript6` compiler-API fallback (`bundleTypes` is intentionally not used because API Extractor cannot bundle TS7 declarations yet). `@backan/builder` also aliases `typescript` to `@typescript/typescript6` and bundles `openapi-typescript` so its schema `.d.ts` generation works under TS7. Packages are built in dependency order by the root `build` script:
 
 1. `build:1` — `@backan/core` and `backan`
 2. `build:2` — `@backan/server`, `@backan/builder` and `@backan/client`

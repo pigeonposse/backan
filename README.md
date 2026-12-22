@@ -191,8 +191,10 @@ Add new pages under `docs/` and register them in the sidebar inside `packages/do
 
 ## Security and dependency management
 
+- `preinstall` runs `pnpm run security:audit` before installing dependencies, so installs fail if a vulnerability is present.
 - Direct dependencies use `~` ranges; `pnpm-lock.yaml` is committed and CI uses `pnpm install --frozen-lockfile`.
-- `pnpm-workspace.yaml` enforces `minimumReleaseAge: 1440` (24 h release age) and contains targeted security `overrides` for vulnerable transitive packages.
+- `pnpm-workspace.yaml` enforces `minimumReleaseAge: 1440` (24 h release age), with explicit `minimumReleaseAgeExclude` entries for the latest requested releases, and contains targeted security `overrides` for vulnerable transitive packages.
+- Tooling runs on **TypeScript 7**; `@typescript/typescript6` is installed as a compiler-API fallback for declaration emit, docs `twoslash` and `@backan/builder` schema generation (the builder aliases `typescript` to TS6 and bundles `openapi-typescript`).
 - **Dependabot** (`.github/dependabot.yml`) checks npm and GitHub Actions weekly in groups.
 - **Automatic security updates** (`.github/workflows/security-updates.yml`) runs daily: `pnpm audit --fix=override --yes`, updates direct dependencies within `~` ranges, validates with `pnpm verify` and opens/updates a PR with a patch changeset.
 - **Dependabot auto-merge** (`.github/workflows/dependabot-auto-merge.yml`) enables auto-merge for semver-patch/minor updates once required checks pass.

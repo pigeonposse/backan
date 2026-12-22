@@ -27,10 +27,5 @@ export default defineConfig({
 			formats: ['es'],
 		},
 	},
-	plugins: [
-		dts({
-			bundleTypes: true,
-			entryRoot: 'src',
-		}),
-	],
+	plugins: [dts({ entryRoot: 'src' })],
 })

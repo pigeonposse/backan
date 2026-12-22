@@ -58,6 +58,13 @@ Backan `0.2.10` migrated from Hono 4 to Hono 5.
 - **`getConnInfo` helper:** Backan now dynamically imports the adapter package for the requested runtime and returns `undefined` if it is not installed.
 - **No API changes required for normal `App` usage** if you only use `App`, `Route` and the re-exported Hono middleware; run your test suite after upgrading.
 
-## TypeScript 7 status
+## TypeScript 7
 
-TypeScript `~6.0.3` remains the supported version for now. TypeScript 7 removes the JavaScript Compiler API used by `vite-plugin-dts` / `unplugin-dts` and the current `@microsoft/api-extractor` bundling path fails when bundling declarations (`Unable to follow symbol for "Promise"/"Parameters"`). A dedicated migration can be attempted once `unplugin-dts`/API Extractor publish TS7-compatible releases; track the devDependencies update separately from Hono 5.
+The repository now runs on **TypeScript `~7.1.2`**. Since TS7 does not expose the JavaScript Compiler API:
+
+- `@typescript/typescript6` is installed as a fallback.
+- Package declarations are emitted per-file with `dts({ entryRoot: 'src' })` (no `bundleTypes`), avoiding API Extractor's TS7 bundling issue.
+- Docs `twoslash` configures `twoslashOptions.tsModule` and `tsLibDirectory` with TS6 (`packages/docs/dovenv.config.js`), so docs samples are still type-checked.
+- `@backan/builder` aliases `typescript` to `@typescript/typescript6` and bundles `openapi-typescript` so schema `.d.ts` generation works with TS7.
+- Scaffolded TypeScript templates include `@typescript/typescript6` and use `dts({ entryRoot: 'src' })`.
+- Keep `typescript` on TS7 and update `@typescript/typescript6` alongside it until `openapi-typescript`, `unplugin-dts` and API Extractor support TS7 directly.

@@ -19,9 +19,9 @@
 		"@backan/server": "{{consts.version}}",
 		"@hono/vite-dev-server": "~0.26.1",
 		"@playwright/test": "~1.66.1",
-		"vite": "~8.4.4",
+		"vite": "~8.4.5",
 		"vitest": "~5.1.2",
-		"oxlint": "~1.98.0",
+		"oxlint": "~1.99.0",
 		"prettier": "~3.10.3"
 	},
 	"dependencies": {

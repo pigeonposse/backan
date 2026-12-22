@@ -50,7 +50,7 @@ Documentation source lives in `docs/`. Add new pages under `docs/guide/<section>
 
 ## Dependency and security rules
 
-- Keep dependency ranges at `~` and commit `pnpm-lock.yaml`.
+- Keep dependency ranges at `~`, commit `pnpm-lock.yaml` and keep `preinstall` running `pnpm run security:audit`.
 - Do not remove `minimumReleaseAge: 1440` from `pnpm-workspace.yaml`; urgent exceptions go in `minimumReleaseAgeExclude` with a review note.
 - Put security overrides in `overrides` in `pnpm-workspace.yaml` and run `pnpm audit`.
 - Automated update workflows live in `.github/workflows/` (`security-updates.yml`, `dependabot-auto-merge.yml`, `codeql.yml`); Dependabot config is `.github/dependabot.yml`.

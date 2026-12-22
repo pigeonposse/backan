@@ -6,7 +6,7 @@ This page collects the security rules for contributors and the checklist for app
 
 - **Never commit secrets.** Use environment variables locally and GitHub Actions Secrets in CI (`.env` files are not committed; no npm tokens, Cloudflare credentials or personal tokens in code).
 - **Lockfile and release age.** `pnpm install --frozen-lockfile` in CI; `minimumReleaseAge: 1440` in `pnpm-workspace.yaml`; `~` dependency ranges; committed `pnpm-lock.yaml`.
-- **Audit gate.** `pnpm security:audit` runs in CI and in the security update workflow; `pnpm audit` must report no known vulnerabilities before merging dependency changes.
+- **Audit gate.** `pnpm security:audit` runs from root `preinstall` before every install, in CI and in the security update workflow; `pnpm audit` must report no known vulnerabilities before merging dependency changes.
 - **Automated updates.** Dependabot (weekly, grouped), the daily `Automatic security updates` workflow, Dependency Review on PRs, CodeQL and SBOM generation are enabled in `.github/workflows/`.
 - **Pinned actions.** GitHub Actions are pinned to full commit SHAs in workflows (with version comments) to reduce supply-chain risk.
 - **Least privilege in workflows.** Workflows declare explicit `permissions`; `dependabot-auto-merge.yml` uses a `pull_request` trigger to inspect Dependabot metadata and never checks out or executes PR code (on public repositories GitHub blocks `pull_request_target` by default).

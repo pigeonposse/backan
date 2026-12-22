@@ -119,7 +119,7 @@ type BuilderSchemaParams<Env extends object> = {
 }
 ```
 
-`buildSchema` uses `openapi-typescript` to generate the `paths` type consumed by `@backan/client` (`createClient<paths>`).
+`buildSchema` uses `openapi-typescript` to generate the `paths` type consumed by `@backan/client` (`createClient<paths>`). The builder bundles `openapi-typescript` with the `@typescript/typescript6` compiler-API fallback, so type generation keeps working when your project uses TypeScript 7.
 
 ## Build `Markdown` documentation
 

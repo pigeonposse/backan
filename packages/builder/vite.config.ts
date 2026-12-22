@@ -19,6 +19,12 @@ export default defineConfig({
 		port,
 	},
 	preview: { port },
+	resolve: {
+		alias: {
+			typescript: '@typescript/typescript6',
+		},
+		noExternal: ['openapi-typescript'],
+	},
 	build: {
 		ssr: true,
 		target,
@@ -27,10 +33,5 @@ export default defineConfig({
 			formats: ['es'],
 		},
 	},
-	plugins: [
-		dts({
-			bundleTypes: true,
-			entryRoot: 'src',
-		}),
-	],
+	plugins: [dts({ entryRoot: 'src' })],
 })
