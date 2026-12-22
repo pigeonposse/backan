@@ -9,7 +9,7 @@ This page collects the security rules for contributors and the checklist for app
 - **Audit gate.** `pnpm security:audit` runs in CI and in the security update workflow; `pnpm audit` must report no known vulnerabilities before merging dependency changes.
 - **Automated updates.** Dependabot (weekly, grouped), the daily `Automatic security updates` workflow, Dependency Review on PRs, CodeQL and SBOM generation are enabled in `.github/workflows/`.
 - **Pinned actions.** GitHub Actions are pinned to full commit SHAs in workflows (with version comments) to reduce supply-chain risk.
-- **Least privilege in workflows.** Workflows declare explicit `permissions`; `dependabot-auto-merge.yml` uses `pull_request_target` only to inspect Dependabot metadata and never checks out or executes PR code.
+- **Least privilege in workflows.** Workflows declare explicit `permissions`; `dependabot-auto-merge.yml` uses a `pull_request` trigger to inspect Dependabot metadata and never checks out or executes PR code (on public repositories GitHub blocks `pull_request_target` by default).
 - **Publishing provenance.** npm publishing uses `NPM_CONFIG_PROVENANCE: true` in the release workflow.
 - **Review docs code samples.** `twoslash` snippets are executed during docs build type-checking; never put real credentials in examples.
 
