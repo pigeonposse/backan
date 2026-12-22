@@ -71,7 +71,7 @@ Also make sure every exported subpath in `package.json` has a matching entry fil
 
 A `twoslash` Markdown snippet failed to compile against the generated declarations. Fix the snippet or, for intentionally incomplete examples, use `// @errors: <code>` or switch to a plain `ts` fence. Rebuild packages first (`pnpm build`) because docs consume `dist/*.d.ts`.
 
-## `pnpm . check` fails after editing package metadata or README
+## `pnpm dovenv check` fails after editing package metadata or README
 
 `dovenv check` enforces PigeonPosse workspace rules (README markers, package.json schemas, allowed files, static dependencies). Check the failing rule output and update the affected file; do not bypass it in CI.
 
@@ -84,10 +84,10 @@ A `twoslash` Markdown snippet failed to compile against the generated declaratio
 The docs Playwright config uses port `13124`; package Vite dev configs use `13125`/`13126`. Override the port for local work:
 
 ```bash
-pnpm . docs dev --port=1312
+pnpm dovenv docs dev --port=1312
 pnpm --filter @backan/docs preview --port 13124
 ```
 
 ## Husky hooks not installed
 
-Run `pnpm install` (it triggers `dovenv git husky --silent`) or `pnpm . git husky`. The hook scripts live in `.dovenv/husky`.
+Run `pnpm install` (it triggers `dovenv git husky --silent`) or `pnpm dovenv git husky`. The hook scripts live in `.dovenv/husky`.

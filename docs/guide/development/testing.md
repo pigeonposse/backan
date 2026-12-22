@@ -52,7 +52,7 @@ pnpm format               # prettier --write .
 pnpm format:check         # prettier --check .
 pnpm test:check-ws        # dovenv check --silent
 pnpm test:transform-ws    # dovenv transform --silent
-pnpm . lint publint --silent   # package publish sanity check
+pnpm dovenv lint publint --silent   # package publish sanity check
 ```
 
 `pnpm verify` and CI run `format:check` and `lint` before building and testing. Keep new code aligned with `.prettierrc` (`useTabs: true`, no semicolons, single quotes, trailing commas) and `oxlintrc.json`.

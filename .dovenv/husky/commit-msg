@@ -8,5 +8,5 @@
 
 echo
 echo 'commit meessage 🚀'
-pnpm --silent . lint commitlint --silent $1
+pnpm --silent dovenv lint commitlint --silent $1
 echo

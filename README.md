@@ -164,7 +164,7 @@ pnpm install --frozen-lockfile
 | `pnpm test` | Run `dovenv check`, package unit tests, `dovenv transform` and config tests. |
 | `pnpm security:audit` | Run `pnpm audit --audit-level=moderate`. |
 | `pnpm verify` | Run tests, build and audit. |
-| `pnpm . <command>` / `pnpm dovenv <command>` | Run any dovenv command (`check`, `docs build`, `pkg version`, `gh info update`, ...). |
+| `pnpm dovenv <command>` | Run any dovenv command (`check`, `docs build`, `pkg version`, `gh info update`, ...). |
 | `pnpm changeset` | Add a Changeset for the next patch/minor/major release. |
 | `pnpm --filter @backan/docs dev` | Start the VitePress docs dev server. |
 
@@ -181,10 +181,10 @@ pnpm install --frozen-lockfile
 The documentation site is built with VitePress through dovenv:
 
 ```bash
-pnpm . docs dev        # local docs server
-pnpm . docs build      # production build, also validates twoslash snippets
-pnpm . docs preview    # preview built site
-pnpm . docs generate-assets --flag="--preset minimal" --flag="docs/public/logo.png"
+pnpm dovenv docs dev        # local docs server
+pnpm dovenv docs build      # production build, also validates twoslash snippets
+pnpm dovenv docs preview    # preview built site
+pnpm dovenv docs generate-assets --flag="--preset minimal" --flag="docs/public/logo.png"
 ```
 
 Add new pages under `docs/` and register them in the sidebar inside `packages/docs/dovenv.config.js`. See the [dovenv guide](docs/guide/development/dovenv.md) for the full command reference.

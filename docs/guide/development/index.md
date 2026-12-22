@@ -53,7 +53,7 @@ pnpm install --frozen-lockfile
 | `pnpm test` | Runs workspace checks (`dovenv check`, `dovenv transform`) and package unit tests. |
 | `pnpm security:audit` | Runs `pnpm audit --audit-level=moderate`. |
 | `pnpm verify` | Runs `format:check`, `lint`, `build`, `test` and `security:audit` in sequence. |
-| `pnpm . <cmd>` | Shortcut for `pnpm dovenv <cmd>`. |
+| `pnpm dovenv <cmd>` | Runs any dovenv command (`docs`, `check`, `pkg`, `gh`, ...). |
 | `pnpm dovenv <cmd>` | Runs any dovenv command from the workspace configuration. |
 | `pnpm --filter @backan/core build` | Builds a single package. |
 | `pnpm --filter @backan/docs dev` | Starts the VitePress development server. |

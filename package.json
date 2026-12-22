@@ -47,7 +47,6 @@
 	"scripts": {
 		"+": "pnpm -F $@",
 		"++": "run() { pnpm -F @*/\"${@:1}\"; }; run $@",
-		".": "dovenv",
 		"audit": "pnpm audit",
 		"build": "pnpm run --sequential \"/build:.*/\"",
 		"build:1": "pnpm --filter core build && pnpm --filter backan build",

@@ -24,8 +24,8 @@ Rules:
 pnpm audit                          # full audit report
 pnpm security:audit                 # fails on moderate, high or critical advisories
 pnpm audit --fix=override --yes     # add/update overrides automatically
-pnpm . ws audit                     # dovenv workspace audit helper
-pnpm . ws outdated                  # list outdated packages
+pnpm dovenv ws audit                     # dovenv workspace audit helper
+pnpm dovenv ws outdated                  # list outdated packages
 pnpm outdated -r                    # check direct updates
 ```
 

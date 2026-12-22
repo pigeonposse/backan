@@ -77,17 +77,23 @@ jobs:
             # EXIT IF IS PULL REQUEST
             #########################################################################
 
-            - name: Exit here if is pull request
-              if: github.event_name == 'pull_request'
-              run: |
-                  echo "Pull request detected, exiting..."
-                  exit 0
-
             #########################################################################
             # UPDATE VERSIONS
             #########################################################################
 
+            - name: Verify npm token is configured
+              if: github.event_name != 'pull_request'
+              env:
+                  NPM_TOKEN: ${{ env.NPM_TOKEN }}
+              run: |
+                  if [ -z "$NPM_TOKEN" ]; then
+                    echo "::error::NPM_ACCESS_TOKEN secret is not configured for this repository/organization."
+                    exit 1
+                  fi
+                  echo "NPM_ACCESS_TOKEN is configured."
+
             - name: Create Release Pull Request or Publish to npm
+              if: github.event_name != 'pull_request'
               id: changesets
               uses: changesets/action@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
               with:
@@ -101,6 +107,7 @@ jobs:
                   NPM_CONFIG_PROVENANCE: true
 
             - name: Get updated versions if exists
+              if: github.event_name != 'pull_request'
               id: updated
               run: |
                   docs_version=$(echo '${{ steps.changesets.outputs.published-packages }}' | jq -r '.[] | select(.name == "@backan/docs") | .version')
@@ -115,7 +122,7 @@ jobs:
                   echo "core_version_major=$core_version_major" >> $GITHUB_OUTPUT
 
             - name: Add core version TAG to Github
-              if: steps.updated.outputs.core_version != ''
+              if: github.event_name != 'pull_request' && steps.updated.outputs.core_version != ''
               uses: richardsimko/update-tag@24fe62c216198eb57283429200e63a06f62afe5b # v3
               with:
                   tag_name: ${{ steps.updated.outputs.core_version }}
@@ -126,14 +133,15 @@ jobs:
             # UPDATE REPO INFO
             #########################################################################
             - name: Check for changes in package.json
+              if: github.event_name != 'pull_request'
               run: |
                   git fetch origin main
                   git diff --name-only HEAD origin/main | grep 'package.json' || echo "No changes in package.json"
               continue-on-error: true
               id: check_package_json
             - name: Update repo info
-              if: steps.check_package_json.outputs.stdout != 'No changes in package.json'
-              run: pnpm . gh info update
+              if: github.event_name != 'pull_request' && steps.check_package_json.outputs.stdout != 'No changes in package.json'
+              run: pnpm dovenv gh info update
               continue-on-error: true
 
             #########################################################################
@@ -141,7 +149,7 @@ jobs:
             #########################################################################
 
             - name: Call workflow for deploy Documentation
-              if: steps.updated.outputs.docs_version != ''
+              if: github.event_name != 'pull_request' && steps.updated.outputs.docs_version != ''
               uses: benc-uk/workflow-dispatch@d004979be141727c7a17c28f603e2facc40d0855 # v1
               with:
                   workflow: release-docs.yml

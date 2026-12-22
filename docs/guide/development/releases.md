@@ -38,10 +38,10 @@ Rules:
 
 ```bash
 pnpm changeset version        # apply changesets and update versions/changelogs
-pnpm . pkg show-version       # compare local versions with npm
+pnpm dovenv pkg show-version       # compare local versions with npm
 ```
 
-`pnpm . pkg version --silent` is the dovenv wrapper used by CI. It reads the changesets and updates package versions/changelogs. `pnpm . pkg publish --silent` publishes to npm.
+`pnpm dovenv pkg version --silent` is the dovenv wrapper used by CI. It reads the changesets and updates package versions/changelogs. `pnpm dovenv pkg publish --silent` publishes to npm.
 
 ## Release workflow
 
@@ -51,7 +51,7 @@ pnpm . pkg show-version       # compare local versions with npm
 2. On `workflow_dispatch` (not a PR): after checks it runs `changesets/action@v2`:
    - If there are pending changesets, creates/updates the release PR (`chore(release): version packages 🦋`) using `version-script`.
    - If versions were already bumped by merging the release PR, publishes packages with `publish-script` and `NPM_CONFIG_PROVENANCE: true`.
-3. Reads `published-packages`, creates a GitHub tag for the core version, updates repo metadata with `pnpm . gh info update` when `package.json` changed and dispatches `release-docs.yml` when docs are published.
+3. Reads `published-packages`, creates a GitHub tag for the core version, updates repo metadata with `pnpm dovenv gh info update` when `package.json` changed and dispatches `release-docs.yml` when docs are published.
 
 Required repository secrets:
 

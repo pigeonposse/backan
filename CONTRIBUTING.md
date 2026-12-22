@@ -24,11 +24,11 @@ pnpm verify                        # format:check + lint + build + test + audit
 Useful dovenv commands:
 
 ```bash
-pnpm . check --silent
-pnpm . docs dev
-pnpm . docs build
-pnpm . pkg show-version
-pnpm . lint publint --silent
+pnpm dovenv check --silent
+pnpm dovenv docs dev
+pnpm dovenv docs build
+pnpm dovenv pkg show-version
+pnpm dovenv lint publint --silent
 ```
 
 See the full [development documentation](docs/guide/development/index.md), the [dovenv guide](docs/guide/development/dovenv.md) and the [testing guide](docs/guide/development/testing.md).
