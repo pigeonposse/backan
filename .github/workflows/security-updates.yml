@@ -101,7 +101,9 @@ jobs:
                       --title "chore(deps): automatic security and patch updates" \
                       --body "This PR was generated automatically by the \`Automatic security updates\` workflow.
 
-                  It runs \`pnpm audit --fix=override\` and updates direct dependencies within their declared \`~\` ranges, then validates the result with \`pnpm verify\` (build, tests and audit)."
+                  It runs \`pnpm audit --fix=override\` and updates direct dependencies within their declared \`~\` ranges, then validates the result with \`pnpm verify\` (build, tests and audit)." \
+                    --label security \
+                    --label dependencies
                   fi
 
                   # Auto-merge once required checks pass (requires branch protection to wait for CI).

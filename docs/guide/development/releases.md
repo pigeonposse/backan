@@ -55,7 +55,7 @@ pnpm . pkg show-version       # compare local versions with npm
 
 Required repository secrets:
 
-- `NPM_ACCESS_TOKEN` — npm automation token with publish rights (or trusted publishing configured in npm).
+- `NPM_ACCESS_TOKEN` — npm automation token with publish rights. For stronger supply-chain security, configure npm Trusted Publishing for `pigeonposse/backan` / workflow `checks.yml` (the workflow already requests `id-token: write` and sets `NPM_CONFIG_PROVENANCE: true`); once trusted publishing is enabled on npm, the token can be removed.
 - `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` — for the docs deployment workflow.
 - `GITHUB_TOKEN` is provided automatically by GitHub Actions.
 
