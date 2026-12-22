@@ -1,3 +1,5 @@
+# Verifica en cada PR que los cambios dentro de `packages/` incluyan un changeset.
+# Se omite para PRs de Dependabot porque sus actualizaciones se gestionan automáticamente.
 name: Changeset check
 
 on:

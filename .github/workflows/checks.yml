@@ -1,5 +1,9 @@
 ###############################################################################
 # CI / RELEASE
+#
+# En PRs ejecuta formato, lint, build, tests, e2e de documentación y auditoría.
+# En `workflow_dispatch` sobre `main` publica con Changesets cuando no hay
+# cambios pendientes, crea los tags y lanza el despliegue de la documentación.
 ###############################################################################
 
 name: ✅ Tests and release

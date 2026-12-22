@@ -1,3 +1,5 @@
+# Ejecuta el análisis estático CodeQL para JavaScript/TypeScript en pushes,
+# pull requests y semanalmente.
 name: CodeQL
 
 on:

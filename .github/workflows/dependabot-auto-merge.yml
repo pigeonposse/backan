@@ -1,3 +1,5 @@
+# Activa auto-merge (squash) en PRs de Dependabot con actualizaciones patch o minor
+# una vez que las comprobaciones requeridas estén configuradas.
 name: Dependabot auto-merge
 
 on:

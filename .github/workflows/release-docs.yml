@@ -1,5 +1,8 @@
 ###############################################################################
 # RELEASE DOCS
+#
+# Construye el workspace y despliega la documentación estática en Cloudflare Pages.
+# Se invoca manualmente o desde el workflow de publicación de paquetes.
 ###############################################################################
 
 name: 🚀📚 Release Documentation
