@@ -92,6 +92,13 @@ jobs:
                   fi
                   echo "NPM_ACCESS_TOKEN is configured."
 
+            - name: Configure npm authentication
+              if: github.event_name != 'pull_request'
+              env:
+                  NPM_TOKEN: ${{ env.NPM_TOKEN }}
+              run: |
+                  npm config set //registry.npmjs.org/:_authToken "$NPM_TOKEN"
+
             - name: Create Release Pull Request or Publish to npm
               if: github.event_name != 'pull_request'
               id: changesets
