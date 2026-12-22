@@ -1,5 +1,5 @@
-# Genera un SBOM CycloneDX del proyecto y lo guarda como artefacto en pushes
-# a `main` y ejecuciones manuales.
+# Generates a CycloneDX SBOM for the project and uploads it as an artifact on pushes
+# to `main` and manual runs.
 name: SBOM
 
 on:

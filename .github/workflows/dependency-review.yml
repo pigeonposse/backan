@@ -1,5 +1,5 @@
-# Revisa las dependencias introducidas en cada PR y bloquea vulnerabilidades
-# de severidad moderada o superior.
+# Reviews dependencies introduced in each PR and blocks moderate or higher
+# severity vulnerabilities.
 name: Dependency review
 
 on:
