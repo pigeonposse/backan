@@ -56,9 +56,9 @@
 		"test:unit": "vitest run src --passWithNoTests"
 	},
 	"dependencies": {
-		"@hono/swagger-ui": "~0.6.4",
-		"@hono/zod-openapi": "~1.6.5",
-		"hono": "~5.0.4"
+		"@hono/swagger-ui": "~0.6.5",
+		"@hono/zod-openapi": "~1.7.0",
+		"hono": "~5.0.5"
 	},
 	"devDependencies": {
 		"@hono/vite-dev-server": "~0.26.1"
